@@ -1,7 +1,7 @@
 {
   "name": "brick-breaker-resume",
   "version": "1.0.0",
-  "description": "A Phaser 4 Brick Breaker game whose level is built from a Word résumé, one brick per word.",
+  "description": "A Phaser 4 Brick Breaker game whose level is built from a Word r\u00e9sum\u00e9, one brick per word.",
   "main": "main.js",
   "scripts": {
     "generate:resume": "node scripts/generate_resume_json.js",
@@ -44,12 +44,11 @@
     "phaser": "^4.2.1"
   },
   "overrides": {
-    "minimatch@^10": "11.0.4",
+    "minimatch": "11.0.10",
+    "glob": "14.0.7",
+    "ws": "8.23.1",
     "jest-config": {
       "deepmerge": "npm:@stackline/deepmerge@1.1.2"
-    },
-    "test-exclude": {
-      "glob": "13.0.7"
     }
   }
 }
