@@ -314,9 +314,35 @@ export function setupSettings(game) {
     updateBallSpeed(getScene());
   });
 
-  paddleWidthSlider.max = Math.floor(window.innerWidth / 3);
-  paintRange(paddleWidthSlider);
+  fitPaddleWidthToWindow(paddleWidthSlider, paddleWidthValue, getScene);
+  // A phone turned upright, or a narrower window, lowers the slider's top end
+  // and trims a paddle wider than the new limit.
+  window.addEventListener('resize', () =>
+    fitPaddleWidthToWindow(paddleWidthSlider, paddleWidthValue, getScene)
+  );
   paintRange(ballSpeedSlider);
+}
+
+/** The paddle may be at most a third of the window wide. */
+function fitPaddleWidthToWindow(slider, valueLabel, getScene) {
+  const minWidth = parseInt(slider.min, 10) || 20;
+  const maxWidth = Math.max(minWidth, Math.floor(window.innerWidth / 3));
+  slider.max = maxWidth;
+
+  if (settings.paddleWidth > maxWidth) {
+    // Kept on the slider's steps, so the thumb lands where the value says.
+    const step = parseInt(slider.step, 10) || 1;
+    const width = Math.max(
+      minWidth,
+      minWidth + Math.floor((maxWidth - minWidth) / step) * step
+    );
+    settings.paddleWidth = width;
+    slider.value = width;
+    if (valueLabel) valueLabel.textContent = width;
+    syncAppearance();
+    updatePaddleTexture(getScene());
+  }
+  paintRange(slider);
 }
 
 function updateBallTexture(scene, state = getGameState(scene)) {
