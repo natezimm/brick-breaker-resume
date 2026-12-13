@@ -141,6 +141,17 @@ describe('game scene', () => {
     keyboardHandler();
     expect(togglePause).toHaveBeenCalledWith(scene, state);
 
+    // Print shortcuts and keys typed in an open dialog leave the game alone.
+    togglePause.mockClear();
+    keyboardHandler({ ctrlKey: true });
+    keyboardHandler({ metaKey: true });
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.appendChild(dialog);
+    keyboardHandler({});
+    dialog.remove();
+    expect(togglePause).not.toHaveBeenCalled();
+
     // A lost ball waits over the paddle, then launches at the set speed.
     const realSetVelocity = state.ball.setVelocity.bind(state.ball);
     state.ball.setPosition = jest.fn();
@@ -224,6 +235,11 @@ describe('game scene', () => {
     scene.input.keyboard.addKeys = jest.fn(() => keys);
     create.call(scene);
     const state = getGameState(scene);
+    // Not captured, so the keys still work in the settings dialog's controls.
+    expect(scene.input.keyboard.addKeys).toHaveBeenCalledWith(
+      'LEFT,RIGHT,A,D',
+      false
+    );
     state.paused = false;
     state.paddle.x = 400;
 

@@ -155,6 +155,42 @@ describe('settings modal interactions', () => {
     option.dispatchEvent(new Event('change', { bubbles: true }));
   };
 
+  test('a narrower window lowers the paddle width limit and trims a wider paddle', () => {
+    // Earlier tests left their own resize listeners; run only this one's.
+    const addListener = jest.spyOn(window, 'addEventListener');
+    setupSettings(game);
+    const onResize = addListener.mock.calls.find(
+      ([type]) => type === 'resize'
+    )[1];
+    addListener.mockRestore();
+    const slider = document.getElementById('paddleWidthSlider');
+    slider.min = '20';
+    slider.step = '5';
+    slider.value = '280';
+    slider.dispatchEvent(new Event('input'));
+    expect(settings.paddleWidth).toBe(280);
+    gameState.paddle.setDisplaySize.mockClear();
+
+    // A landscape phone turned upright.
+    window.innerWidth = 393;
+    onResize();
+
+    expect(slider.max).toBe('131');
+    expect(settings.paddleWidth).toBe(130);
+    expect(slider.value).toBe('130');
+    expect(document.getElementById('paddleWidthValue').textContent).toBe('130');
+    expect(gameState.paddle.setDisplaySize).toHaveBeenCalledWith(130, 20);
+
+    // A paddle that already fits is left alone.
+    gameState.paddle.setDisplaySize.mockClear();
+    window.innerWidth = 1200;
+    onResize();
+    expect(slider.max).toBe('400');
+    expect(settings.paddleWidth).toBe(130);
+    expect(gameState.paddle.setDisplaySize).not.toHaveBeenCalled();
+    settings.paddleWidth = 100;
+  });
+
   test('the theme chooser shows the current look and switches between the two', () => {
     setupSettings(game);
 

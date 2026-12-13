@@ -143,6 +143,15 @@ function movePaddleWithKeys(state, delta = 16) {
   );
 }
 
+function isDialogOpen() {
+  return Boolean(document.querySelector?.('dialog[open]'));
+}
+
+/** Ctrl+P prints and Cmd+P is the browser's too; neither is a pause. */
+function hasModifier(event) {
+  return Boolean(event?.ctrlKey || event?.metaKey || event?.altKey);
+}
+
 function setupControls(scene, state) {
   let audioTriggered = false;
   const triggerAudioLoad = () => {
@@ -160,9 +169,14 @@ function setupControls(scene, state) {
   });
 
   const keyboard = scene.input.keyboard;
-  state.keys = keyboard?.addKeys?.('LEFT,RIGHT,A,D') ?? null;
+  // Not captured: Phaser would otherwise swallow these keys page-wide, so the
+  // arrow keys could not move a slider or radio button in the settings dialog.
+  // The page never scrolls, so the game needs no capture of its own.
+  state.keys = keyboard?.addKeys?.('LEFT,RIGHT,A,D', false) ?? null;
   keyboard?.on('keydown', triggerAudioLoad);
-  keyboard?.on('keydown-P', () => {
+  keyboard?.on('keydown-P', (event) => {
+    // An open dialog owns the keyboard; closing it counts the game back in.
+    if (isDialogOpen() || hasModifier(event)) return;
     togglePause(scene, state);
   });
 }

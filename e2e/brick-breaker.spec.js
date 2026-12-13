@@ -178,6 +178,33 @@ test.describe('brick breaker resume', () => {
     await expect(page.locator('.gm-countdown')).toBeVisible();
   });
 
+  test('the settings sliders take the arrow keys, and P waits for the dialog to close', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await startGame(page);
+
+    await page.getByRole('button', { name: 'Open settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Settings' });
+    await expect(dialog).toBeVisible();
+
+    const speed = page.getByLabel('Ball Speed');
+    await speed.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(speed).toHaveValue('1.1');
+
+    // P inside the dialog doesn't start play behind it.
+    await page.keyboard.press('p');
+    await expect(page.locator('#pauseButton')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(page.locator('.gm-countdown')).toBeVisible();
+  });
+
   test('the HUD draws its icons without any outside stylesheet', async ({
     page,
   }) => {
