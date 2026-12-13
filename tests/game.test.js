@@ -3,6 +3,7 @@ import { AUDIO_KEYS, GAME_CONSTANTS } from '../src/constants.js';
 import { attachGameState, gameState, getGameState } from '../src/state.js';
 import { settings } from '../src/settings.js';
 import { createMockScene } from './mockScene.js';
+import { getBallRestY } from '../src/playfield.js';
 import { createBricksFromResume, handleBrickCollision } from '../src/bricks.js';
 import {
   createLivesDisplay,
@@ -111,10 +112,23 @@ describe('game scene', () => {
       window.innerWidth - state.paddle.width / 2
     );
 
-    const pausedPosition = state.paddle.x;
+    // A tap moves the paddle too.
+    scene.input.events['pointerdown']({ x: 300 });
+    expect(state.paddle.x).toBe(300);
+
+    // The 3-2-1 (paused by the engine, not the player) still steers.
     state.paused = true;
-    moveHandler({ x: 200 });
-    expect(state.paddle.x).toBe(pausedPosition);
+    moveHandler({ x: 320 });
+    expect(state.paddle.x).toBe(320);
+
+    // Paused by the player, behind a level card, or after the game: it doesn't.
+    const pausedPosition = state.paddle.x;
+    for (const flag of ['userPaused', 'betweenLevels', 'gameEnded']) {
+      state[flag] = true;
+      moveHandler({ x: 200 });
+      expect(state.paddle.x).toBe(pausedPosition);
+      state[flag] = false;
+    }
     state.paused = false;
 
     scene.physics.world.emit('worldbounds', state.ball.body, false, false);
@@ -255,11 +269,38 @@ describe('game scene', () => {
     update.call(scene, 0, 10_000);
     expect(state.paddle.x).toBe(state.paddle.width / 2);
 
-    state.paused = true;
+    state.userPaused = true;
     keys.A.isDown = false;
     keys.D.isDown = true;
     update.call(scene, 0, 100);
     expect(state.paddle.x).toBe(state.paddle.width / 2);
+  });
+
+  test('a ball waiting to launch rides on the paddle', () => {
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    state.lives = 3;
+
+    // In the 3-2-1 (or the wait after a lost ball) the ball follows.
+    state.paused = true;
+    scene.input.events['pointermove']({ x: 240 });
+    update.call(scene, 0, 16);
+    expect(state.ball.x).toBe(240);
+    expect(state.ball.y).toBe(getBallRestY());
+
+    // Once launched it flies free of the paddle.
+    state.ball.setVelocity(0, -200);
+    scene.input.events['pointermove']({ x: 400 });
+    update.call(scene, 0, 16);
+    expect(state.ball.x).toBe(240);
+
+    // Paused by the player, it stays where it was.
+    state.ball.setVelocity(0, 0);
+    state.userPaused = true;
+    state.paddle.x = 500;
+    update.call(scene, 0, 16);
+    expect(state.ball.x).toBe(240);
   });
 
   test('a game paused while the résumé loads counts in on resume', async () => {

@@ -121,6 +121,20 @@ function aimOffPaddle(state) {
   ball.setVelocity(x, y);
 }
 
+/**
+ * The player may steer whenever the game is waiting on them or playing: in
+ * the 3-2-1 and the wait after a lost ball too. Not while paused, behind the
+ * card between levels, or once the game is over.
+ */
+function canSteer(state) {
+  return Boolean(
+    state?.paddle &&
+    !state.userPaused &&
+    !state.betweenLevels &&
+    !state.gameEnded
+  );
+}
+
 function clampPaddleX(state, x) {
   const half = state.paddle.width / 2;
   return Math.max(half, Math.min(x, window.innerWidth - half));
@@ -129,7 +143,7 @@ function clampPaddleX(state, x) {
 /** Arrow keys and A/D steer the paddle, so the game plays without a mouse. */
 function movePaddleWithKeys(state, delta = 16) {
   const keys = state.keys;
-  if (!keys || !state.paddle || state.paused) return;
+  if (!keys || !canSteer(state)) return;
 
   const direction =
     (keys.RIGHT?.isDown || keys.D?.isDown ? 1 : 0) -
@@ -161,12 +175,15 @@ function setupControls(scene, state) {
     }
   };
 
-  scene.input.on('pointermove', (pointer) => {
+  // A tap moves the paddle as well as a drag, so a touch screen answers at once.
+  const steerTo = (pointer) => {
     triggerAudioLoad();
-    if (!state.paused) {
+    if (canSteer(state)) {
       state.paddle.x = clampPaddleX(state, pointer.x);
     }
-  });
+  };
+  scene.input.on('pointermove', steerTo);
+  scene.input.on('pointerdown', steerTo);
 
   const keyboard = scene.input.keyboard;
   // Not captured: Phaser would otherwise swallow these keys page-wide, so the
@@ -364,8 +381,24 @@ function drawPaddleTrail(scene, state) {
   });
 }
 
+/** A ball waiting to launch rides on the paddle as the player steers. */
+function keepRestingBallOnPaddle(state) {
+  const { ball, paddle } = state;
+  if (
+    !ball?.body ||
+    state.lives <= 0 ||
+    !canSteer(state) ||
+    isBallMoving(ball)
+  ) {
+    return;
+  }
+  const y = getBallRestY();
+  if (ball.x !== paddle.x || ball.y !== y) restBall(ball, paddle.x, y);
+}
+
 function updateTrails(scene, state) {
-  if (state?.paused) return;
+  // Frozen while paused; the 3-2-1 keeps drawing, as the paddle moves in it.
+  if (!state || state.userPaused) return;
   drawBallTrail(scene, state);
   drawPaddleTrail(scene, state);
 }
@@ -417,7 +450,10 @@ export function update(time, delta) {
   const scene = this;
   const state = scene.gameState;
 
-  if (state) movePaddleWithKeys(state, delta);
+  if (state) {
+    movePaddleWithKeys(state, delta);
+    keepRestingBallOnPaddle(state);
+  }
 
   if (
     state?.bricksCreated &&
