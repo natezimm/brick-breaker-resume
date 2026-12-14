@@ -49,6 +49,8 @@ jobs:
           name: brick-breaker-build
           path: dist
           if-no-files-found: error
+          # Only the deploy job below reads it, minutes later; keeping it longer just fills Actions storage.
+          retention-days: 1
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
