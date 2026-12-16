@@ -1,5 +1,40 @@
 # Brick Breaker Resume agent guide
 
+## Start here
+
+**Write a contract before you change anything.** Put it in your first reply, and in `PROGRESS.md` for work that will span sessions:
+
+- **Goal:** the outcome, in one sentence.
+- **Inputs:** the files, issue or data you start from.
+- **Output:** what will change: files, behavior, a pull request.
+- **Constraints:** the rules below and anything the request rules out.
+- **done_when:** the command whose result proves the work, such as a named test that fails now and will pass.
+
+**Prove it; don't predict it.**
+
+1. Write a test that fails on the current code, run it, and show the failure. For docs-only work, done_when is the check that covers the files (`npx prettier --check <files>` and `python3 scripts/check_agent_rules.py`).
+2. Make the change.
+3. Run the full suite: `npm run quality` (formatting, lint, Jest coverage and Playwright).
+4. Report every check you ran and its result. For anything still failing, give the expected result, the actual result and the output, and name any check you did not run.
+
+Stop after three attempts at the same failure, or as soon as an attempt gives the same result as the one before, and report what you tried instead of trying again. Never edit, skip or loosen the test that grades a fix to make it pass; if that test is wrong, stop and say why. "Should pass now" is not done: done_when passing in this session is.
+
+**Where things live**
+
+- Commands: [Commands and runtime caveat](#commands-and-runtime-caveat) below.
+- Design: [docs/architecture.md](docs/architecture.md) (diagrams) and [Behavior to preserve](#behavior-to-preserve) below.
+- Code: [Where to work](#where-to-work) below maps `main.js`, `src/`, `styles/` and the résumé parser.
+- Tests: `tests/` (Jest, with `tests/mockScene.js`) and `e2e/brick-breaker.spec.js` (Playwright).
+
+**Rules a check enforces.** When a rule keeps being broken, add a check (a test, a lint rule, a hook, a CI step) rather than another line of prose.
+
+- Branch names never start with `claude`, nothing is pushed straight to `main`, and nothing is force-pushed (`--force-with-lease` on your own unmerged branch is fine). `.claude/hooks/branch_guard.py` stops those commands in Claude Code, and `agent-rules.yml` fails a pull request from such a branch.
+- Docs never name a server: no IP addresses (examples use 192.0.2.0/24, 198.51.100.0/24 or 203.0.113.0/24), home folder paths, SSH user names or private instance names. `scripts/check_agent_rules.py`, run by `agent-rules.yml`, checks every tracked Markdown file, and every tracked file for the terms in the `AGENT_RULES_FORBIDDEN` repository variable. Run it before pushing.
+- `.claude/settings.json` keeps Claude Code from reading `.env` files.
+- Phaser loads only after Start: ESLint's `no-restricted-imports` in `eslint.config.js` rejects a static `import` of `phaser`; `main.js` loads it with `import('phaser')`.
+
+**`PROGRESS.md`** (git-ignored) carries long work between sessions: the contract, what is done, decisions, dead ends and the next step. Read it first if it exists, and delete it once the work merges.
+
 ## Scope and workspace
 
 This is a static Phaser 4 game built with Vite. Resume text becomes breakable bricks; browser storage holds the theme and high score. It is linked from the separately maintained portfolio in `../nathanzimmerman.com` and deployed at `resume.nathanzimmerman.com`.

@@ -16,3 +16,7 @@ yarn-error.log*
 live/
 playwright-report/
 test-results/
+
+# Agent session notes and local Claude Code settings
+PROGRESS.md
+.claude/settings.local.json
