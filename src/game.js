@@ -191,7 +191,15 @@ function setupControls(scene, state) {
   // The page never scrolls, so the game needs no capture of its own.
   state.keys = keyboard?.addKeys?.('LEFT,RIGHT,A,D', false) ?? null;
   keyboard?.on('keydown', triggerAudioLoad);
+  // Phaser replays its whole key queue on every DOM key event until the next
+  // frame, so when frames are slow a second press can bring the first one
+  // back. Each press toggles once, and holding P down does not keep toggling.
+  const handledPauseKeys = new WeakSet();
   keyboard?.on('keydown-P', (event) => {
+    if (event) {
+      if (handledPauseKeys.has(event) || event.repeat) return;
+      handledPauseKeys.add(event);
+    }
     // An open dialog owns the keyboard; closing it counts the game back in.
     if (isDialogOpen() || hasModifier(event)) return;
     togglePause(scene, state);
