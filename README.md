@@ -99,7 +99,7 @@ Use `npm test` for a quick unit run, and `npm run test:e2e:headed` or `npm run t
 
 ## Deployment
 
-The `deploy` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs only for pushes to `main` after the quality gate passes. It downloads the built `dist/` artifact, `rsync`s it to `/var/www/brick-breaker/` on a GCP VM, where nginx serves it at [resume.nathanzimmerman.com](https://resume.nathanzimmerman.com), and then checks that the site answers.
+The `deploy` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs only for pushes to `main` after the quality gate passes. It downloads the built `dist/` artifact, `rsync`s it to `/var/www/brick-breaker/` on a GCP VM, where nginx serves it at [resume.nathanzimmerman.com](https://resume.nathanzimmerman.com), and then checks that the live page serves the new build. It runs in the `production` environment, and deploys queue one at a time in push order.
 
 It needs these repository secrets: `GCP_SSH_KEY`, `GCP_HOST`, `GCP_USER`, `GCP_KNOWN_HOSTS` and `APP_DOMAIN`. `GCP_KNOWN_HOSTS` pins the VM's SSH host key as one `known_hosts` line (for example `203.0.113.10 ssh-ed25519 AAAA...`) whose host matches `GCP_HOST`. The job refuses to connect when it is empty and uses `StrictHostKeyChecking yes`, so a missing or changed key stops the deploy.
 

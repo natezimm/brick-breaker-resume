@@ -8,13 +8,18 @@ on:
 
 permissions: {}
 
-# Pinned to Ubuntu 24.04 rather than ubuntu-latest: Playwright 1.60 cannot install Chromium
-# on the newer 26.04 image. Move the pin once it can.
+# A newer push to the same pull request replaces the run in progress. Runs on main are never
+# cancelled, so every merge is tested and deployed; the deploy job queues on its own group below.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repo
@@ -29,14 +34,45 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Chromium is cached per Playwright version; its system libraries come from apt each run.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
       - name: Install Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       - name: Run quality gate
         run: npm run quality
 
-      # The npm packages behind this build, as an SPDX SBOM kept with the run's artifacts.
-      - name: SBOM of the shipped packages
+      # The HTML report, plus the trace, screenshot and video of any test that failed or was
+      # retried. A test that only passed on retry is flaky; its trace shows why.
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # The npm packages behind each deployed build, as an SPDX SBOM kept with the run's artifacts.
+      - name: SBOM of the npm packages
+        if: github.event_name == 'push'
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
@@ -55,11 +91,21 @@ jobs:
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: ci
+    # The production environment holds the deploy secrets and only accepts the main branch.
+    environment:
+      name: production
+      url: https://resume.nathanzimmerman.com
+    # One deploy at a time, in order: two merges close together queue rather than race, so an
+    # older rsync --delete can never land after a newer one.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     # Only what signing the build's provenance needs: GitHub's OIDC identity and the attestation store.
     permissions:
       id-token: write
       attestations: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Download build artifact
@@ -75,13 +121,16 @@ jobs:
         with:
           subject-path: 'site/**'
 
+      # Secrets reach the script as environment variables, never pasted into its text.
       - name: Setup SSH
         env:
+          GCP_SSH_KEY: ${{ secrets.GCP_SSH_KEY }}
           GCP_KNOWN_HOSTS: ${{ secrets.GCP_KNOWN_HOSTS }}
+          GCP_HOST: ${{ secrets.GCP_HOST }}
+          GCP_USER: ${{ secrets.GCP_USER }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.GCP_SSH_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
+          ( umask 077 && printf '%s\n' "$GCP_SSH_KEY" > ~/.ssh/id_rsa )
 
           if [ -z "$GCP_KNOWN_HOSTS" ]; then
             echo "GCP_KNOWN_HOSTS secret is not set; refusing to connect without a pinned host key"
@@ -92,8 +141,8 @@ jobs:
 
           cat <<SSHCONFIG > ~/.ssh/config
           Host gcp
-            HostName ${{ secrets.GCP_HOST }}
-            User ${{ secrets.GCP_USER }}
+            HostName $GCP_HOST
+            User $GCP_USER
             IdentityFile ~/.ssh/id_rsa
             StrictHostKeyChecking yes
           SSHCONFIG
@@ -102,14 +151,20 @@ jobs:
         run: |
           rsync -avz --delete site/ gcp:/var/www/brick-breaker/
 
+      # Passes once the live page names the same hashed entry script as the build just shipped,
+      # so a stale page that still answers 200 does not count.
       - name: Health check
+        env:
+          APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
         run: |
-          echo "Waiting for site to come up..."
-          sleep 6
-
-          curl -f https://${{ secrets.APP_DOMAIN }} || {
-            echo "Brick Breaker health check failed"
-            exit 1
-          }
-
-          echo "Brick Breaker deployed successfully"
+          entry=$(grep -oE 'assets/index-[^"]+\.js' site/index.html | head -1)
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS "https://$APP_DOMAIN/" | grep -qF "$entry"; then
+              echo "Brick Breaker deployed successfully ($entry)"
+              exit 0
+            fi
+            echo "Attempt $attempt: live site does not serve $entry yet"
+            sleep 5
+          done
+          echo "Brick Breaker health check failed"
+          exit 1
