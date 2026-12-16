@@ -25,6 +25,20 @@ module.exports = [
     },
     rules: {
       'no-console': 'off',
+      // Phaser is the heavy part of the game; main.js loads it with import()
+      // after Start so the start screen stays light.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'phaser',
+              message:
+                "Load Phaser with import('phaser') after Start (see main.js), not a static import.",
+            },
+          ],
+        },
+      ],
     },
   },
   {
