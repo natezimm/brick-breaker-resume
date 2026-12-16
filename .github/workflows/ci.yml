@@ -8,11 +8,12 @@ on:
 
 permissions: {}
 
-# A newer push to the same pull request replaces the run in progress. Runs on main are never
-# cancelled, so every merge is tested and deployed; the deploy job queues on its own group below.
+# A newer push to the same pull request replaces the run in progress. Each push to main gets a
+# group of its own, so every merge is tested; GitHub keeps only one waiting run per group, and a
+# shared group would drop the middle of three quick merges. Deploys queue on their own group below.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   ci:
@@ -95,8 +96,9 @@ jobs:
     environment:
       name: production
       url: https://resume.nathanzimmerman.com
-    # One deploy at a time, in order: two merges close together queue rather than race, so an
-    # older rsync --delete can never land after a newer one.
+    # One deploy at a time: merges close together queue rather than race, so an older
+    # rsync --delete can never land after a newer one. A deploy still waiting gives way to a
+    # newer one, which ships the same commits and more.
     concurrency:
       group: deploy-production
       cancel-in-progress: false
