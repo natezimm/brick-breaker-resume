@@ -160,6 +160,33 @@ test.describe('brick breaker resume', () => {
     expect(errors).toEqual([]);
   });
 
+  test('two quick P presses within one frame pause and resume once each', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await startGame(page);
+    await expect(
+      page.getByRole('button', { name: 'Pause game' })
+    ).toHaveAttribute('aria-pressed', 'false');
+
+    // Both presses land before Phaser's next frame, as on a slow machine.
+    await page.evaluate(() => {
+      const send = (type) => {
+        const event = new KeyboardEvent(type, { key: 'p', code: 'KeyP' });
+        Object.defineProperty(event, 'keyCode', { get: () => 80 });
+        window.dispatchEvent(event);
+      };
+      send('keydown');
+      send('keyup');
+      send('keydown');
+      send('keyup');
+    });
+
+    await expect(
+      page.getByRole('button', { name: 'Pause game' })
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('settings closes with Escape and the game counts back in', async ({
     page,
   }) => {

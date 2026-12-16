@@ -166,6 +166,15 @@ describe('game scene', () => {
     dialog.remove();
     expect(togglePause).not.toHaveBeenCalled();
 
+    // Phaser can hand over the same press again before the next frame; it
+    // toggles once. A held key's repeats leave the game alone.
+    const press = {};
+    keyboardHandler(press);
+    keyboardHandler(press);
+    keyboardHandler({ repeat: true });
+    expect(togglePause).toHaveBeenCalledTimes(1);
+    togglePause.mockClear();
+
     // A lost ball waits over the paddle, then launches at the set speed.
     const realSetVelocity = state.ball.setVelocity.bind(state.ball);
     state.ball.setPosition = jest.fn();
