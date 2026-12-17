@@ -26,22 +26,22 @@
     "node": "26.x"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.4",
-    "@babel/preset-env": "^8.1.4",
+    "@babel/core": "^8.1.7",
+    "@babel/preset-env": "^8.1.5",
     "@eslint/js": "^10.0.1",
-    "@fontsource-variable/newsreader": "^5.3.0",
-    "@playwright/test": "^1.65.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@playwright/test": "^1.66.0",
     "babel-jest": "^30.5.2",
-    "eslint": "^10.16.0",
-    "globals": "^17.14.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "mammoth": "^1.13.0",
-    "prettier": "^3.10.1",
-    "vite": "^8.4.0"
+    "mammoth": "^1.13.1",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.2"
   },
   "dependencies": {
-    "phaser": "^4.2.1"
+    "phaser": "^4.3.0"
   },
   "overrides": {
     "minimatch": "11.0.10",
