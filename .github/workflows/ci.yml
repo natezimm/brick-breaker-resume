@@ -8,11 +8,12 @@ on:
 
 permissions: {}
 
-# A newer push to the same pull request replaces the run in progress. Runs on main are never
-# cancelled, so every merge is tested and deployed; the deploy job queues on its own group below.
+# A newer push to the same pull request replaces the run in progress. Each push to main gets a
+# group of its own, so every merge is tested; GitHub keeps only one waiting run per group, and a
+# shared group would drop the middle of three quick merges. Deploys queue on their own group below.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   ci:
@@ -95,20 +96,38 @@ jobs:
     environment:
       name: production
       url: https://resume.nathanzimmerman.com
-    # One deploy at a time, in order: two merges close together queue rather than race, so an
-    # older rsync --delete can never land after a newer one.
+    # One deploy at a time, so two rsync --delete runs never overlap. A deploy still waiting
+    # gives way to a newer one, and the first step below skips any commit main has moved past.
     concurrency:
       group: deploy-production
       cancel-in-progress: false
-    # Only what signing the build's provenance needs: GitHub's OIDC identity and the attestation store.
+    # Reading main's tip, plus what signing the build's provenance needs: GitHub's OIDC identity
+    # and the attestation store.
     permissions:
+      contents: read
       id-token: write
       attestations: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
+      # Pushes to main are tested in parallel, so an older run can reach this job after a newer
+      # one. Only the commit at the tip of main deploys; an older one would roll production back.
+      - name: Check this is still the newest commit on main
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping deploy: main has moved on to $tip, whose run deploys instead."
+          fi
+
       - name: Download build artifact
+        if: steps.fresh.outputs.latest == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: brick-breaker-build
@@ -117,12 +136,14 @@ jobs:
       # A signed record, per file, that this commit's workflow built what is about to be served.
       # Check a file fetched from the live site with: gh attestation verify index.html --owner natezimm
       - name: Attest the build's provenance
+        if: steps.fresh.outputs.latest == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'site/**'
 
       # Secrets reach the script as environment variables, never pasted into its text.
       - name: Setup SSH
+        if: steps.fresh.outputs.latest == 'true'
         env:
           GCP_SSH_KEY: ${{ secrets.GCP_SSH_KEY }}
           GCP_KNOWN_HOSTS: ${{ secrets.GCP_KNOWN_HOSTS }}
@@ -148,12 +169,14 @@ jobs:
           SSHCONFIG
 
       - name: Deploy to GCP
+        if: steps.fresh.outputs.latest == 'true'
         run: |
           rsync -avz --delete site/ gcp:/var/www/brick-breaker/
 
       # Passes once the live page names the same hashed entry script as the build just shipped,
       # so a stale page that still answers 200 does not count.
       - name: Health check
+        if: steps.fresh.outputs.latest == 'true'
         env:
           APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
         run: |
