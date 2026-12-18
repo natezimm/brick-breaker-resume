@@ -156,7 +156,7 @@ describe('settings modal interactions', () => {
   };
 
   test('a narrower window lowers the paddle width limit and trims a wider paddle', () => {
-    // Earlier tests left their own resize listeners; run only this one's.
+    // Earlier tests left their own resize listeners. Run only this one's.
     const addListener = jest.spyOn(window, 'addEventListener');
     setupSettings(game);
     const onResize = addListener.mock.calls.find(
@@ -283,7 +283,7 @@ describe('settings modal interactions', () => {
     const ballSpeedSlider = document.getElementById('ballSpeedSlider');
     const fill = (slider) => slider.style.getPropertyValue('--fill');
 
-    // 900px wide: the paddle slider runs 0 to 300, so 100 is a third along.
+    // At 900px wide the paddle slider runs 0 to 300, so 100 is a third along.
     expect(fill(paddleWidthSlider)).toBe('33.3%');
 
     ballSpeedSlider.min = '0.5';

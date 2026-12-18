@@ -72,7 +72,7 @@ function createBrickExplosion(domBrick, record, ball) {
   const text = domBrick.textContent;
   if (!text) return;
 
-  // The broken word stays readable for a moment: it rises off the glass wall,
+  // The broken word stays readable for a moment. It rises off the glass wall,
   // or drops off the printed page.
   const word = document.createElement('span');
   word.className = 'brick-word';
@@ -97,7 +97,7 @@ function createBrickExplosion(domBrick, record, ball) {
   addTransient(word, WORD_LIFETIME);
 }
 
-/** The bricks' layer over the canvas; positioned in styles/base.css. */
+/** The bricks' layer over the canvas. styles/base.css positions it. */
 function getBrickContainer() {
   let container = document.getElementById('gameBrickContainer');
   if (!container) {
@@ -164,10 +164,10 @@ function viewportChanged(state) {
 }
 
 /*
- * Brick keys (`wordIndex`) count from the first line of their level: words
- * as numbers, bullet dots as `dot-N`. A broken brick that a new split moves
- * into a later level is kept in `state.brokenAhead` under its position in
- * the whole résumé (`w:N` or `d:N`) until that level is laid out.
+ * Brick keys, the `wordIndex` values, count from the first line of their
+ * level. Words are numbers and bullet dots are `dot-N`. A broken brick that a
+ * new split moves into a later level is kept in `state.brokenAhead` under its
+ * position in the whole résumé, `w:N` or `d:N`, until that level is laid out.
  */
 function countKeys(elements) {
   return elements.reduce(
@@ -346,7 +346,7 @@ export function handleBrickCollision(
     if (record && isPaper() && domBrick.parentNode) {
       domBrick.parentNode.insertBefore(createGhostElement(record), domBrick);
     }
-    domBrick.remove(); // Standard DOM removal
+    domBrick.remove();
   }
 
   if (record) {
@@ -359,5 +359,5 @@ export function handleBrickCollision(
   const points = (state.totalRows - row) * 10;
   state.incrementScore(points);
 
-  brick.destroy(); // Phaser object destruction
+  brick.destroy();
 }

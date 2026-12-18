@@ -398,7 +398,7 @@ describe('bricks', () => {
       );
       expect(brick.getData('domBrick').isConnected).toBe(false);
 
-      // No ball velocity to borrow: the word still falls.
+      // With no ball velocity to borrow, the word still falls.
       handleBrickCollision(scene, null, liveBricks()[0]);
       expect(document.querySelectorAll('.brick-word')).toHaveLength(2);
     });
@@ -455,7 +455,7 @@ describe('bricks', () => {
       // A rule has no word to drop off the page.
       expect(document.querySelector('.brick-word')).toBeNull();
 
-      // Glass has no rule; coming back to Paper finds the piece still broken.
+      // Glass has no rule. Coming back to Paper finds the piece still broken.
       document.documentElement.dataset.theme = 'dark';
       await rebuildBricks(scene);
       expect(pieces()).toHaveLength(0);

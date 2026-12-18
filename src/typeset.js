@@ -1,7 +1,7 @@
 import { COLORS, GAME_CONSTANTS } from './constants.js';
 
 /**
- * Paper layout: sets the résumé as a typeset page where every word is a
+ * The Paper layout sets the résumé as a typeset page where every word is a
  * brick. The same font strings are used to measure here and to render in the
  * DOM, so a brick's box always matches the word inside it.
  */
@@ -74,7 +74,7 @@ function splitWords(text) {
  * @param {Array<{text: string, kind: string}>} elements classified résumé entries
  * @param {{width: number, height: number, scale?: number,
  *   bottom?: number, measure: (text: string, font: string) => number}} options
- *   `bottom` is the lowest a brick may reach; three quarters down by default
+ *   `bottom` is the lowest a brick may reach, three quarters down by default
  */
 export function layoutTypeset(
   elements,
@@ -176,7 +176,7 @@ export function layoutTypeset(
     }
 
     if (element.kind === 'contact') {
-      // Contact details arrive as separate entries; set them as one line.
+      // Contact details arrive as separate entries. Set them as one line.
       const itemGap = 16 * scale;
       const tokens = [];
       while (elements[index]?.kind === 'contact') {
@@ -194,8 +194,8 @@ export function layoutTypeset(
       newLine(metrics);
       y += 2 * scale;
       // The rule under the contact line is in play like everything else on
-      // the page: a row of thin bricks, each drawn as a stroke through the
-      // middle of its hit area. They are keyed apart from the words.
+      // the page. It is a row of thin bricks, each drawn as a stroke through
+      // the middle of its hit area. They are keyed apart from the words.
       if (y + RULE_HIT_HEIGHT <= maxY) {
         const count = Math.max(1, Math.round(contentWidth / RULE_SEGMENT));
         const segment = (contentWidth - RULE_GAP * (count - 1)) / count;
@@ -312,7 +312,7 @@ function minScaleFor({ width, height }) {
 
 /**
  * Picks the largest type scale at which the whole résumé fits above the play
- * area. Narrow screens never shrink the type; they show as much as fits.
+ * area. Narrow screens never shrink the type. They show as much as fits.
  */
 export function fitTypeset(elements, viewport) {
   const minScale = minScaleFor(viewport);

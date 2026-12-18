@@ -6,16 +6,16 @@ export const GAME_CONSTANTS = {
   BALL_SIZE: 20,
   BALL_RADIUS: 10,
   BALL_INITIAL_VELOCITY: { x: 200, y: -200 },
-  // Ball speed in px/s at the 1.0x setting: the length of the initial velocity.
+  // Ball speed in px/s at the 1.0x setting, as the length of the initial velocity.
   BALL_SPEED: Math.hypot(200, 200),
   // A launch leaves between these angles from vertical, to either side.
   LAUNCH_MIN_ANGLE: 12,
   LAUNCH_MAX_ANGLE: 35,
-  // Where the ball meets the paddle sets its angle: centre straight up, edges this far out.
+  // Where the ball meets the paddle sets its angle. The centre sends it straight up, the edges this far out.
   PADDLE_MAX_BOUNCE_ANGLE: 60,
   // Arrow keys and A/D move the paddle this fast, in px/s.
   PADDLE_KEY_SPEED: 760,
-  // Clearance between the paddle and the HUD; touch screens leave room for a thumb.
+  // Clearance between the paddle and the HUD. Touch screens leave room for a thumb.
   PADDLE_GAP: 6,
   PADDLE_GAP_TOUCH: 30,
   // The ball rests this far above the paddle's centre before a launch.
@@ -26,8 +26,8 @@ export const GAME_CONSTANTS = {
   BRICK_HEIGHT: 24,
   BRICK_PADDING: 4,
   BASE_BRICK_WIDTH: 10,
-  // Narrow or short screens (a phone either way up) set the wall tighter, at
-  // the same type size, so more of the résumé fits on each level.
+  // Narrow or short screens, such as a phone held either way, set the wall
+  // tighter at the same type size, so more of the résumé fits on each level.
   COMPACT_WALL_WIDTH: 600,
   COMPACT_WALL_HEIGHT: 500,
   COMPACT_BRICK_HEIGHT: 20,
@@ -58,8 +58,8 @@ export const THEMES = Object.freeze({
 });
 
 /**
- * Each theme is a complete look: `dark` is Glass (a justified wall of
- * glowing bricks), `light` is Paper (the résumé typeset as a printed page).
+ * Each theme is a complete look. `dark` is Glass, a justified wall of glowing
+ * bricks. `light` is Paper, the résumé typeset as a printed page.
  */
 export const THEME_LOOKS = Object.freeze({
   [THEMES.DARK]: Object.freeze({
