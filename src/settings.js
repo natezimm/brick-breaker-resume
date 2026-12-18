@@ -89,7 +89,7 @@ function syncAppearance() {
   show('paddleColorPicker', 'paddleColorValue', paddleColor);
 }
 
-/** Fills a slider's track up to its thumb; the track is styled in CSS. */
+/** Fills a slider's track up to its thumb. CSS styles the track. */
 function paintRange(slider) {
   const min = parseFloat(slider.min) || 0;
   const max = parseFloat(slider.max) || 100;
@@ -168,8 +168,8 @@ export function applyThemeToScene(
   if (!scene) return;
   const colors = getThemeColors(theme);
 
-  // The page paints the backdrop (aurora or paper); the canvas stays clear
-  // so it shows through.
+  // The page paints the aurora or paper backdrop, and the canvas stays clear
+  // so the backdrop shows through.
   const camera = scene.cameras?.main;
   if (camera && typeof camera.setBackgroundColor === 'function') {
     camera.setBackgroundColor('rgba(0, 0, 0, 0)');
@@ -218,8 +218,8 @@ export function applyTheme(theme, game) {
 }
 
 /**
- * Wires the controls inside the settings dialog. Opening and closing the
- * dialog (and pausing the game around it) is handled in ui.js.
+ * Wires the controls inside the settings dialog. ui.js opens and closes the
+ * dialog and pauses the game around it.
  */
 export function setupSettings(game) {
   const soundToggle = document.getElementById('soundToggle');

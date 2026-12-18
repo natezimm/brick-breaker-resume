@@ -96,7 +96,7 @@ describe('texture factory', () => {
     registerGameTextures(scene, { ...settings, theme: 'light' });
     HTMLCanvasElement.prototype.getContext = originalGetContext;
 
-    // A bar and the hairline beneath it; two discs for the ball and its shadow.
+    // A bar and the hairline beneath it, then two discs for the ball and its shadow.
     expect(context.fillRect).toHaveBeenCalledTimes(2);
     expect(context.fillRect).toHaveBeenCalledWith(0, 0, 140, 9);
     expect(context.arc).toHaveBeenCalledTimes(2);

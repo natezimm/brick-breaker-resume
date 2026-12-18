@@ -85,7 +85,7 @@ test.describe('brick breaker resume', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await expect(page.getByRole('radio', { name: /Dark/ })).toBeChecked();
 
-    // The radio sits under its card; click the card as a player would.
+    // The radio sits under its card. Click the card as a player would.
     await page.locator('.theme-option', { hasText: 'Light' }).click();
     await expect(page.getByRole('radio', { name: /Light/ })).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

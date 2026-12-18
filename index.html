@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#060913" />
     <meta
       name="description"
-      content="An interactive resume presented as a brick-breaker game—play to explore projects, skills, and experience."
+      content="An interactive résumé as a brick-breaker game. Break the words to read the projects, skills and experience."
     />
 
     <!-- Canonical URL for SEO -->
@@ -22,7 +22,7 @@
     />
     <meta
       property="og:description"
-      content="An interactive resume presented as a brick-breaker game—play to explore projects, skills, and experience."
+      content="An interactive résumé as a brick-breaker game. Break the words to read the projects, skills and experience."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://resume.nathanzimmerman.com/" />
@@ -41,8 +41,8 @@
 
     <!--
       Security: Content Security Policy. Browsers ignore frame-ancestors and
-      X-Content-Type-Options in a meta tag, so those are response headers set by
-      nginx (see "Response headers" in README.md).
+      X-Content-Type-Options in a meta tag, so nginx sets them as response
+      headers. See "Response headers" in README.md.
     -->
     <meta
       http-equiv="Content-Security-Policy"
@@ -64,7 +64,7 @@
 
     <title>Resume Brick Breaker | Nathan Zimmerman</title>
 
-    <!-- Set the saved look before first paint so the page never flashes the other one -->
+    <!-- Set the saved look before first paint, so the page never shows the other look first -->
     <script>
       (function () {
         var theme = 'dark';
@@ -73,7 +73,7 @@
             theme = 'light';
           }
         } catch (e) {
-          // Storage is unavailable; keep the default look.
+          // Storage is unavailable, so keep the default look.
         }
         document.documentElement.dataset.theme = theme;
       })();
@@ -86,7 +86,7 @@
     <link rel="stylesheet" href="styles/components.css" />
     <link rel="stylesheet" href="styles/messages.css" />
 
-    <!-- Preload critical JS modules to flatten dependency chain -->
+    <!-- Preload the start screen's JS modules so they download in parallel -->
     <link rel="modulepreload" href="./main.js" />
     <link rel="modulepreload" href="./src/config.js" />
     <link rel="modulepreload" href="./src/constants.js" />
@@ -110,7 +110,7 @@
       <!--
         The start screen shows the résumé in both looks at once, split down the
         middle. Each pane is laid out for the full window and clipped to its
-        side, so the two halves line up as one page in two materials.
+        side, so the two halves line up as one page.
       -->
       <div id="startOverlay">
         <section
@@ -182,7 +182,7 @@
         <div class="look-seam" aria-hidden="true"></div>
         <div class="overlay-title">
           <h1>Resume Brick Breaker</h1>
-          <p>Break through what I’ve built. Pick a side.</p>
+          <p>Break through what I've built. Pick a side.</p>
         </div>
       </div>
 

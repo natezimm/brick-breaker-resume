@@ -257,7 +257,7 @@ describe('ui helpers', () => {
       0
     );
 
-    // Paper keeps to its ink: no confetti.
+    // Paper uses only its ink, so there is no confetti.
     settings.theme = 'light';
     ui.showWinMessage(scene);
     expect(overlay.querySelectorAll('.confetti-piece')).toHaveLength(0);
@@ -439,7 +439,7 @@ describe('ui helpers', () => {
       ui.finishLevel(scene, gameState);
       gameState.brokenWords = new Set([0, 1, 2]);
       gameState.totalBricks = 3;
-      // Laid out for this screen already: no new split.
+      // Already laid out for this screen, so there is no new split.
       gameState.levelsViewport = { width: 800, height: 600 };
 
       await ui.startNextLevel(scene, gameState);

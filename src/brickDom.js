@@ -56,8 +56,8 @@ export function createGhostElement(brick) {
 }
 
 /**
- * Fills a container with a layout. Words in `brokenWords` are skipped; the
- * typeset page keeps their impression.
+ * Fills a container with a layout. Words in `brokenWords` are skipped, and
+ * the typeset page keeps their impression.
  * @returns {import('./brickLayout.js').BrickLayoutRecord[]} the bricks that were skipped
  */
 export function renderLayout(container, layout, { onBrick, brokenWords } = {}) {

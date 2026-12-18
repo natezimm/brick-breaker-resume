@@ -76,7 +76,7 @@ describe('levels', () => {
   });
 
   test('a job title is never left alone at the foot of a level', () => {
-    // Six fit: the second job's title would be the sixth.
+    // Six fit, and the second job's title would be the sixth.
     const levels = planLevels(resume, fitsUpTo(6));
     const first = levels[0].elements;
 

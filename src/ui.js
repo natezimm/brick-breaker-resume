@@ -8,8 +8,8 @@ import { getBallRestY, getPaddleY, isCoarsePointer } from './playfield.js';
 import { closeDialog, closeOnBackdropClick, openDialog } from './dialogs.js';
 
 /*
- * The HUD (lives, controls, score), the messages over the playfield and the
- * game's dialogs are DOM, styled per look in styles/. These helpers keep them
+ * The HUD with its lives, controls and score, the messages over the
+ * playfield and the game's dialogs are DOM, styled per look in styles/. These helpers keep them
  * in step with the scene state.
  */
 
@@ -43,7 +43,7 @@ function getLivesTrack(container) {
 
 /**
  * Draws one pip per life. Each entry in `state.livesBalls` can be destroyed
- * like a game object; a lost life stays in its slot as an empty ring so the
+ * like a game object. A lost life stays in its slot as an empty ring, so the
  * row shows how many are gone.
  */
 export function createLivesDisplay(scene, state = getGameState(scene)) {
@@ -216,13 +216,13 @@ export function createCountdownText(scene, state = getGameState(scene)) {
 }
 
 /**
- * Counts 3-2-1, then plays: a resting ball is launched, a ball paused in
+ * Counts 3-2-1, then plays. A resting ball is launched, and a ball paused in
  * flight carries on where it was.
  */
 export function startCountdown(scene, state = getGameState(scene)) {
   let countdown = state.currentCountdown;
 
-  // Only one countdown may run: a second interval would overwrite the handle
+  // Only one countdown may run. A second interval would overwrite the handle
   // and leave the first one firing for ever.
   if (state.countdownInterval) clearInterval(state.countdownInterval);
   state.countdownInterval = setInterval(() => {
@@ -246,7 +246,7 @@ export function startCountdown(scene, state = getGameState(scene)) {
 }
 
 function bricksBrokenLine(state) {
-  // A resize can carry broken bricks ahead into a later level; they count.
+  // A resize can carry broken bricks ahead into a later level. They still count.
   const broken =
     (state.brokenBefore ?? 0) +
     (state.brokenWords?.size ?? 0) +
@@ -295,7 +295,7 @@ export function showGameOver(scene, state = getGameState(scene)) {
 
 /**
  * A resize after game over splits the résumé again, which can change the
- * number of levels; the card's progress line follows the HUD.
+ * number of levels. The card's progress line matches the HUD.
  */
 export function refreshGameOverProgress(state) {
   const line = getMessageOverlay()?.querySelector(
@@ -304,7 +304,7 @@ export function refreshGameOverProgress(state) {
   if (line) line.textContent = bricksBrokenLine(state);
 }
 
-/** Glass celebrates in the wall's own colours; Paper keeps to its ink. */
+/** Glass confetti uses the wall's own colours. Paper uses only its ink. */
 function addConfetti(overlay) {
   if (settings.theme === THEMES.LIGHT) return;
 
@@ -347,15 +347,15 @@ export function hasNextLevel(state) {
 }
 
 /**
- * The wall is clear and more of the résumé is to come: the ball waits over
+ * The wall is clear and more of the résumé is to come. The ball waits over
  * the paddle while a card names the next level.
  */
 export function finishLevel(scene, state = getGameState(scene)) {
   state.betweenLevels = true;
-  // Keeps the clear check, rebuilds and pausing out until the next level.
+  // Blocks the clear check, rebuilds and pausing until the next level.
   state.bricksCreated = false;
   state.setPaused(true);
-  // Nothing moves behind the card; the next level's countdown starts it again.
+  // Nothing moves behind the card. The next level's countdown starts play again.
   setEnginePaused(scene, true);
   if (state.ball?.body) {
     restBall(
@@ -406,7 +406,7 @@ export async function startNextLevel(scene, state = getGameState(scene)) {
   state.bricksGroup?.clear?.(true, true);
 
   await createBricksFromResume(scene, state);
-  // Paused while it was laid out: count in once the player resumes.
+  // Paused while it was laid out. Count in once the player resumes.
   if (state.userPaused) {
     state.wasInCountdown = true;
     return;
@@ -441,13 +441,13 @@ function showPausedMessage(scene, state) {
 
 /* ---------- Pause and resume ---------- */
 
-/** Stops physics and the scene clock (so timed relaunches wait too). */
+/** Stops physics and the scene clock, so timed relaunches wait too. */
 function setEnginePaused(scene, paused) {
   if (scene?.physics?.world) scene.physics.world.isPaused = paused;
   if (scene?.time) scene.time.paused = paused;
 }
 
-/** The pause button shows play while paused; both icons live in its markup. */
+/** The pause button shows play while paused. Both icons are in its markup. */
 export function renderPauseButton(paused) {
   const pauseButton = document.getElementById('pauseButton');
   if (!pauseButton) return;
@@ -494,8 +494,8 @@ export function pauseGame(
 }
 
 /**
- * Resumes play. After a dialog (`countdown: true`) or an interrupted
- * countdown, the game counts back in so the player is ready.
+ * Resumes play. After a dialog, which passes `countdown: true`, or an
+ * interrupted countdown, the game counts back in so the player is ready.
  */
 export function resumeGame(
   scene,
@@ -508,7 +508,7 @@ export function resumeGame(
   renderPauseButton(false);
   hideGameMessage();
 
-  // Still loading the résumé: the load starts the one countdown when it ends.
+  // Still loading the résumé. The load starts the one countdown when it ends.
   if (!state.bricksReady) {
     state.wasInCountdown = false;
     return;
@@ -540,8 +540,8 @@ export function restartGame(scene) {
 /* ---------- Dialogs, buttons and window events ---------- */
 
 /**
- * Wires a dialog to the game: opening it pauses play, and closing it (by its
- * button, Escape or the backdrop) counts back in, unless the player had
+ * Wires a dialog to the game. Opening it pauses play. Closing it with its
+ * button, Escape or the backdrop counts back in, unless the player had
  * paused before opening it.
  */
 export function bindGameDialog(dialog, { opener, closer, getScene, onOpen }) {
@@ -593,7 +593,7 @@ export function setupUIButtons(game) {
     getScene,
   });
 
-  // A hidden tab pauses the game; the player resumes when they are back.
+  // A hidden tab pauses the game, and the player resumes when they are back.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'hidden') return;
     const scene = getScene();
@@ -603,7 +603,7 @@ export function setupUIButtons(game) {
 
 /**
  * Keeps the playfield fitted to the window. The canvas, bounds and paddle
- * follow at once; the bricks are laid out again once resizing settles, since
+ * follow at once. The bricks are laid out again once resizing settles, since
  * the layout depends on the window's size.
  */
 export function setupWindowResize(game) {

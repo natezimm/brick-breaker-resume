@@ -116,12 +116,12 @@ describe('game scene', () => {
     scene.input.events['pointerdown']({ x: 300 });
     expect(state.paddle.x).toBe(300);
 
-    // The 3-2-1 (paused by the engine, not the player) still steers.
+    // The 3-2-1, paused by the engine and not the player, still steers.
     state.paused = true;
     moveHandler({ x: 320 });
     expect(state.paddle.x).toBe(320);
 
-    // Paused by the player, behind a level card, or after the game: it doesn't.
+    // Paused by the player, behind a level card, or after the game, it doesn't.
     const pausedPosition = state.paddle.x;
     for (const flag of ['userPaused', 'betweenLevels', 'gameEnded']) {
       state[flag] = true;
@@ -291,7 +291,7 @@ describe('game scene', () => {
     const state = getGameState(scene);
     state.lives = 3;
 
-    // In the 3-2-1 (or the wait after a lost ball) the ball follows.
+    // In the 3-2-1, or the wait after a lost ball, the ball follows.
     state.paused = true;
     scene.input.events['pointermove']({ x: 240 });
     update.call(scene, 0, 16);
