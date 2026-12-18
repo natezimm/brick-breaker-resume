@@ -1,6 +1,6 @@
 # Architecture
 
-Brick Breaker Resume is a static Vite site. A build step turns the résumé `.docx` into `public/assets/resume.json`; in the browser, `main.js` draws the start screen from that data and loads Phaser 4 only once a player picks a look. There is no server-side code: nginx on a GCP VM serves the built `dist/` folder.
+Brick Breaker Resume is a static Vite site. A build step turns the résumé `.docx` into `public/assets/resume.json`. In the browser, `main.js` draws the start screen from that data and loads Phaser 4 only once a player picks a look. There is no server-side code. nginx on a GCP VM serves the built `dist/` folder.
 
 The diagrams use the shared palette from the portfolio's [workspace architecture](https://github.com/natezimm/nathanzimmerman.com/blob/main/docs/architecture.md), which also shows how this game fits among the other projects.
 
@@ -24,7 +24,7 @@ flowchart LR
 
 ## Containers and runtime
 
-Everything runs in the player's browser. The page owns the DOM (start screen, HUD, settings and the bricks themselves); Phaser owns physics and draws the ball, paddle and trails on a transparent canvas laid over the bricks.
+Everything runs in the player's browser. The page owns the DOM, which holds the start screen, the HUD, the settings and the bricks. Phaser owns physics and draws the ball, paddle and trails on a transparent canvas over the bricks.
 
 ```mermaid
 flowchart LR
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Résumé to bricks
 
-The flow that carries the most design: one document becomes two complete layouts that agree on every word, so a theme switch mid-game keeps what the player has broken.
+One document becomes two complete layouts that give every word the same index. A theme switch mid-game keeps the words the player has broken.
 
 ```mermaid
 sequenceDiagram
@@ -104,15 +104,15 @@ flowchart LR
 ## Source boundaries
 
 - `main.js` wires startup: theme, start screen, and the on-demand Phaser import.
-- `src/game.js` is the scene lifecycle and gameplay; `src/state.js` holds per-scene state; `src/config.js` and `src/constants.js` hold configuration and each look's defaults.
-- `src/brickLayout.js` (wall) and `src/typeset.js` (paper page) compute layouts; `src/brickDom.js` renders bricks for both the start screen and the game; `src/levels.js` splits the résumé into levels when it doesn't fit on one screen; `src/bricks.js` pairs layouts with physics bodies, plays one level at a time, and handles hits.
-- `src/ui.js`, `src/settings.js` and `src/overlay.js` are the DOM UI (HUD, messages, pause and dialogs), the settings controls and the start screen. `src/dialogs.js` opens the native dialogs, `src/ballPhysics.js` holds launch and paddle-aim maths, and `src/playfield.js` places the paddle above the HUD.
+- `src/game.js` runs the scene lifecycle and gameplay. `src/state.js` holds per-scene state. `src/config.js` and `src/constants.js` hold configuration and each look's defaults.
+- `src/brickLayout.js` computes the Glass wall and `src/typeset.js` the Paper page. `src/brickDom.js` renders bricks for both the start screen and the game. `src/levels.js` splits the résumé into levels when it doesn't fit on one screen. `src/bricks.js` pairs layouts with physics bodies, plays one level at a time and handles hits.
+- `src/ui.js`, `src/settings.js` and `src/overlay.js` are the DOM UI, the settings controls and the start screen. The DOM UI covers the HUD, messages, pause and dialogs. `src/dialogs.js` opens the native dialogs, `src/ballPhysics.js` holds launch and paddle-aim maths, and `src/playfield.js` places the paddle above the HUD.
 - `scripts/` parses the résumé. It is CommonJS and runs only at build time.
 
 ## Quality gates
 
-`npm run quality` runs Prettier, ESLint, Jest with coverage thresholds (`jest.config.cjs`), and Playwright against the production build at desktop and phone sizes. The Playwright web server runs `npm run build`, so the résumé parser runs too.
+`npm run quality` runs Prettier, ESLint, Jest with the coverage thresholds in `jest.config.cjs`, and Playwright against the production build at desktop and phone sizes. The Playwright web server runs `npm run build`, so the résumé parser runs too.
 
 ## Deferred follow-ups
 
-Phaser module boundaries stay as they are for now. Later work can separate rendering adapters from game rules more strictly and add a typed schema for `resume.json`.
+The Phaser module boundaries stay as they are. Later work can separate rendering adapters from game rules more strictly and add a typed schema for `resume.json`.

@@ -1,6 +1,6 @@
 # Brick Breaker Resume
 
-A Phaser 4 browser game that turns a Word résumé into a Brick Breaker level: every word is a brick, and you play through a career one bounce at a time.
+A Phaser 4 browser game that turns a Word résumé into a Brick Breaker level. Every word in the résumé is a brick.
 
 [![CI](https://github.com/natezimm/brick-breaker-resume/actions/workflows/ci.yml/badge.svg)](https://github.com/natezimm/brick-breaker-resume/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -25,11 +25,11 @@ A Phaser 4 browser game that turns a Word résumé into a Brick Breaker level: e
 
 ## Engineering highlights
 
-- **Résumé as build-time data.** [`scripts/generate_resume_json.js`](scripts/generate_resume_json.js) converts the `.docx` with Mammoth and JSDOM into `public/assets/resume.json`, and the `predev` and `prebuild` hooks rerun it, so the game always matches the document and never ships a parser to the browser.
-- **DOM bricks, Phaser physics.** Each brick is a DOM element so the type stays crisp at any size, paired with an invisible static physics body in Phaser ([`src/bricks.js`](src/bricks.js)). The canvas is transparent and only draws the ball, paddle and their trails.
+- **Résumé as build-time data.** [`scripts/generate_resume_json.js`](scripts/generate_resume_json.js) converts the `.docx` with Mammoth and JSDOM into `public/assets/resume.json`, and the `predev` and `prebuild` hooks rerun it. Every dev run and build reads the current document, and the parser never ships to the browser.
+- **DOM bricks, Phaser physics.** Each brick is a DOM element, so the type stays sharp at any size. Phaser pairs it with an invisible static physics body ([`src/bricks.js`](src/bricks.js)). The canvas is transparent and only draws the ball, paddle and their trails.
 - **Two layouts, one word index.** The wall ([`src/brickLayout.js`](src/brickLayout.js)) and the typeset page ([`src/typeset.js`](src/typeset.js)) give every word the same `wordIndex`, so a mid-game theme switch rebuilds only the remaining bricks from `state.brokenWords`. The typeset layout measures words with the same font strings the DOM renders, using a self-hosted Newsreader so the Content Security Policy stays on `'self'`.
-- **Fast first paint.** Phaser is a separate chunk loaded with a dynamic `import()` only after a look is chosen ([`main.js`](main.js)), and booting it waits for the sweep animation so the transition never stutters.
-- **Defensive by default.** Text is rendered with `textContent` only, stored themes and high scores are validated before use, and only allowlisted asset paths are fetched.
+- **Phaser loads after the start screen.** [`main.js`](main.js) loads Phaser as a separate chunk with a dynamic `import()` once the player picks a look. Phaser boots after the sweep animation ends, so the boot doesn't drop frames from the animation.
+- **Validated input.** The game renders text with `textContent` only, validates stored themes and high scores before use, and fetches only allowlisted asset paths.
 
 ## Architecture
 
@@ -67,7 +67,7 @@ flowchart LR
 
 ## Run it locally
 
-You need Node.js 26 LTS (see `.nvmrc`).
+You need Node.js 26 LTS, the version in `.nvmrc`.
 
 ```bash
 git clone https://github.com/natezimm/brick-breaker-resume.git
@@ -101,11 +101,11 @@ Use `npm test` for a quick unit run, and `npm run test:e2e:headed` or `npm run t
 
 The `deploy` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs only for pushes to `main` after the quality gate passes. It downloads the built `dist/` artifact, `rsync`s it to `/var/www/brick-breaker/` on a GCP VM, where nginx serves it at [resume.nathanzimmerman.com](https://resume.nathanzimmerman.com), and then checks that the live page serves the new build. It runs in the `production` environment, deploys run one at a time, and only the commit at the tip of `main` deploys, so an older run that finishes later never rolls the site back.
 
-It needs these repository secrets: `GCP_SSH_KEY`, `GCP_HOST`, `GCP_USER`, `GCP_KNOWN_HOSTS` and `APP_DOMAIN`. `GCP_KNOWN_HOSTS` pins the VM's SSH host key as one `known_hosts` line (for example `203.0.113.10 ssh-ed25519 AAAA...`) whose host matches `GCP_HOST`. The job refuses to connect when it is empty and uses `StrictHostKeyChecking yes`, so a missing or changed key stops the deploy.
+It needs these repository secrets: `GCP_SSH_KEY`, `GCP_HOST`, `GCP_USER`, `GCP_KNOWN_HOSTS` and `APP_DOMAIN`. `GCP_KNOWN_HOSTS` pins the VM's SSH host key as one `known_hosts` line whose host matches `GCP_HOST`, for example `203.0.113.10 ssh-ed25519 AAAA...`. The job refuses to connect when it is empty and uses `StrictHostKeyChecking yes`, so a missing or changed key stops the deploy.
 
 ### Response headers
 
-A few protections only work as HTTP headers: browsers ignore `frame-ancestors` and `X-Content-Type-Options` in a `<meta>` tag. The VM's nginx config is not in this repository, so add these lines to the `server` block for resume.nathanzimmerman.com and reload nginx (`sudo nginx -t && sudo systemctl reload nginx`). The [`Dockerfile`](Dockerfile) sets the same ones.
+Browsers ignore `frame-ancestors` and `X-Content-Type-Options` in a `<meta>` tag, so those protections have to be HTTP headers. The VM's nginx config is not in this repository. Add these lines to the `server` block for resume.nathanzimmerman.com, then reload nginx with `sudo nginx -t && sudo systemctl reload nginx`. The [`Dockerfile`](Dockerfile) sets the same ones.
 
 ```nginx
 add_header Content-Security-Policy "frame-ancestors 'none'" always;
@@ -132,7 +132,7 @@ docs/                   architecture and images
 
 ## Roadmap
 
-- A typed schema for `resume.json` (JSDoc or a small TypeScript layer), so the parser and the layouts share one contract.
+- A typed schema for `resume.json`, in JSDoc or a small TypeScript layer, so the parser and the layouts share one definition of the data.
 - A stricter split between rendering adapters and game rules.
 
 ## License

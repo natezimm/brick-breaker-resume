@@ -360,11 +360,11 @@
 }
 
 /*
- * A phone held sideways has little height to spare: the cards tighten up and
+ * A phone held sideways has little height to spare. The cards tighten up and
  * keep their actions on one row so they clear the HUD.
  */
 @media (max-height: 480px) and (orientation: landscape) {
-  /* Centred in the space above the HUD (touch height) rather than the screen. */
+  /* Centred in the space above the touch-height HUD rather than on the screen. */
   .game-message-overlay {
     gap: 8px;
     padding-top: 8px;

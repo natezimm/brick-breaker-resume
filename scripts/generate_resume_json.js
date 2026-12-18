@@ -98,7 +98,7 @@ function extractResumeElements(html) {
 
     const tag = node.tagName.toLowerCase();
 
-    // Each list item becomes its own entry; reading the whole list's
+    // Each list item becomes its own entry. Reading the whole list's
     // textContent would run the items together without a separator.
     if (tag === 'ul' || tag === 'ol') {
       node.querySelectorAll('li').forEach((item) => {

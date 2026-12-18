@@ -1,10 +1,10 @@
 /*
- * The surfaces of each look. Bricks follow their container's `data-layout`
+ * The backgrounds, panels and bricks of each look. Bricks follow their container's `data-layout`
  * rather than the page theme, so a wall keeps its look until the moment it is
  * laid out again.
  */
 
-/* ---------- Glass (dark): backdrop ---------- */
+/* ---------- Glass, the dark theme: backdrop ---------- */
 
 :root[data-theme='dark'] body::before,
 :root[data-theme='dark'] body::after,
@@ -110,7 +110,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-/* ---------- Paper (light): bricks ---------- */
+/* ---------- Paper, the light theme: bricks ---------- */
 
 /* A faint tint marks each word as a brick. */
 [data-layout='typeset'] .overlay-brick {
@@ -135,7 +135,7 @@
   color: var(--accent);
 }
 
-/* The rule is a row of thin bricks: a stroke through each one's hit area. */
+/* The rule is a row of thin bricks, each drawn as a stroke through its hit area. */
 [data-layout='typeset'] .overlay-brick.brick--rule,
 .brick-ghost.brick--rule {
   --stroke: var(--ink, #16181d);
@@ -170,7 +170,7 @@
   }
 }
 
-/* Laid out again after a resize: the résumé is already there. */
+/* Laid out again after a resize, when the résumé is already there. */
 #startOverlay[data-relayout] .overlay-brick {
   animation: none;
 }
@@ -309,7 +309,7 @@
   clip-path: polygon(0 82%, 100% 64%, 46% 0);
   /*
    * Brightened in the colour itself. Blending the shards with the page
-   * (mix-blend-mode) made the browser recomposite the whole glowing wall
+   * with mix-blend-mode made the browser recomposite the whole glowing wall
    * for every one, which froze play for a tenth of a second per brick.
    */
   background: color-mix(in srgb, var(--particle-color, #ffffff) 62%, white);
@@ -367,7 +367,7 @@
   }
 }
 
-/* The broken word lingers so the résumé gets read as it is played. */
+/* The broken word stays on screen briefly so the player can read it. */
 .brick-word {
   z-index: 31;
   white-space: nowrap;

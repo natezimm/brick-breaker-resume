@@ -1,6 +1,7 @@
 /*
  * Two complete looks share this markup. `dark` is Glass, `light` is
- * Paper. Tokens live here; each look's surfaces are in themes.css.
+ * Paper. Tokens live here, and each look's backgrounds and panels are in
+ * themes.css.
  */
 :root {
   --font-sans:
@@ -95,9 +96,9 @@ canvas {
 }
 
 /*
- * Start screen: the résumé in both looks, split down the middle. `--split` is
- * the seam's position; it leans toward the side being considered and sweeps
- * to one edge once a look is chosen.
+ * Start screen. The résumé shows in both looks, split down the middle.
+ * `--split` is the seam's position. It leans toward the side under the pointer
+ * and sweeps to one edge once a look is chosen.
  */
 @property --split {
   syntax: '<percentage>';
@@ -123,7 +124,7 @@ canvas {
   z-index: 1000;
   overflow: hidden;
   background: #060913;
-  /* One-finger moves drag the seam; pinch still zooms. */
+  /* One-finger moves drag the seam, and pinch still zooms. */
   touch-action: pinch-zoom;
   transition:
     --split 0.55s cubic-bezier(0.22, 1, 0.36, 1),
@@ -213,7 +214,7 @@ canvas {
 
 /*
  * The strip below the résumé, which never extends past three quarters of the
- * height. The title straddles the seam; a card sits in each half.
+ * height. The title sits across the seam, and a card sits in each half.
  */
 .overlay-title {
   position: absolute;
@@ -263,7 +264,7 @@ canvas {
   text-align: center;
 }
 
-/* A card dragged too narrow to hold its button steps out of the way. */
+/* A card dragged too narrow to hold its button hides. */
 .look-card {
   container-type: inline-size;
 }
@@ -310,7 +311,7 @@ canvas {
   cursor: default;
 }
 
-/* Once a look is chosen, the chrome steps aside for the sweep. */
+/* Once a look is chosen, the title and cards fade out for the sweep. */
 #startOverlay.hidden .look-card,
 #startOverlay.hidden .overlay-title,
 #startOverlay.hidden .look-seam,
@@ -373,7 +374,7 @@ canvas {
 }
 
 /*
- * On a short window (a phone on its side) there is no room below the résumé,
+ * On a short window, such as a phone on its side, there is no room below the résumé,
  * so each card rises over it and fades what it covers. The card reaches high
  * enough that the title, set just above the cards' names, always lies on the
  * solid part and never over a word.
@@ -403,7 +404,7 @@ canvas {
   }
 }
 
-/* Geometry shared by both looks; each brick is positioned by its layout. */
+/* Geometry shared by both looks. Each brick's layout sets its position. */
 .overlay-brick,
 .brick-ghost {
   position: absolute;
@@ -421,7 +422,7 @@ canvas {
   overflow: hidden;
 }
 
-/* What a broken brick leaves behind; styled per look in themes.css. */
+/* What a broken brick leaves behind, styled per look in themes.css. */
 .brick-particle,
 .brick-ring,
 .brick-word {

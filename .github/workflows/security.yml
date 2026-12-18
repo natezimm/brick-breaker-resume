@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # Mondays, so new advisories and CodeQL queries reach code nobody has touched lately.
+    # Mondays, so new advisories and CodeQL queries also check code that hasn't changed lately.
     - cron: '17 6 * * 1'
   workflow_dispatch:
 
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Nothing here needs a build to be scanned (build-mode none).
+        # Nothing here needs a build to be scanned, so build-mode is none.
         language: [javascript-typescript, actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -76,6 +76,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: npm packages the app ships
-        # Development tools (the build, test runners) never reach a browser, so only the
+        # Development tools, such as the build and the test runners, never reach a browser, so only the
         # packages bundled into the app can fail this.
         run: npm audit --omit=dev --audit-level=high

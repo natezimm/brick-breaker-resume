@@ -1,6 +1,6 @@
 /*
  * In-game chrome: the HUD along the bottom and the modals. Structure first,
- * then each look. Glass floats lit capsules; Paper prints its
+ * then each look. Glass shows lit capsules, and Paper prints its
  * controls on the page.
  */
 
@@ -24,7 +24,7 @@
     calc(4px + env(safe-area-inset-bottom, 0px))
     max(12px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
-  /* The paddle follows the pointer right to the edges; only buttons catch it. */
+  /* The paddle follows the pointer right to the edges. Only buttons take the pointer. */
   pointer-events: none;
 }
 
@@ -204,7 +204,7 @@
     padding-left: max(8px, env(safe-area-inset-left, 0px));
   }
 
-  /* The number speaks for itself on a phone; labels make room for it. */
+  /* On a phone the labels are hidden to make room for the number. */
   .hud-best,
   .hud-label {
     display: none;
@@ -305,7 +305,7 @@
   outline-offset: 2px;
 }
 
-/* Paper: a printed footer. No plates; one ruled set of controls. */
+/* Paper: a printed footer, with one ruled set of controls and no plates. */
 :root[data-theme='light'] .hud-group {
   color: var(--ink);
 }
@@ -377,8 +377,8 @@
 /* ---------- Dialogs ---------- */
 
 /*
- * Native <dialog>s opened with showModal(): the browser centres them, traps
- * focus, closes on Escape and paints ::backdrop behind them.
+ * Native <dialog>s opened with showModal(). The browser centres them, traps
+ * focus, closes them on Escape and paints ::backdrop behind them.
  */
 .modal-content {
   width: calc(100% - 32px);
@@ -556,7 +556,7 @@
     background 0.2s ease;
 }
 
-/* The radio covers its card: invisible, but it takes the click and the focus. */
+/* The invisible radio covers its card and takes the click and the focus. */
 .theme-option input {
   position: absolute;
   inset: 0;

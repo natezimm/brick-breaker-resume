@@ -24,7 +24,7 @@ async function initGame() {
 const startOverlay = document.getElementById('startOverlay');
 const startButtons = document.querySelectorAll('[data-theme-choice]');
 
-// How long the chosen look takes to sweep across; matches `--split` in base.css.
+// How long the chosen look takes to sweep across. It matches `--split` in base.css.
 const SWEEP_DURATION = 550;
 
 function prefersReducedMotion() {

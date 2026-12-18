@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 # A newer push to the same pull request replaces the run in progress. Each push to main gets a
-# group of its own, so every merge is tested; GitHub keeps only one waiting run per group, and a
+# group of its own, so every merge is tested. GitHub keeps only one waiting run per group, and a
 # shared group would drop the middle of three quick merges. Deploys queue on their own group below.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Chromium is cached per Playwright version; its system libraries come from apt each run.
+      # Chromium is cached per Playwright version. Its system libraries come from apt each run.
       - name: Playwright version
         id: playwright
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
@@ -59,7 +59,7 @@ jobs:
         run: npm run quality
 
       # The HTML report, plus the trace, screenshot and video of any test that failed or was
-      # retried. A test that only passed on retry is flaky; its trace shows why.
+      # retried. A test that only passed on retry is flaky, and its trace shows why.
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -86,7 +86,7 @@ jobs:
           name: brick-breaker-build
           path: dist
           if-no-files-found: error
-          # Only the deploy job below reads it, minutes later; keeping it longer just fills Actions storage.
+          # Only the deploy job below reads it, minutes later. Keeping it longer fills Actions storage.
           retention-days: 1
 
   deploy:
@@ -112,7 +112,7 @@ jobs:
 
     steps:
       # Pushes to main are tested in parallel, so an older run can reach this job after a newer
-      # one. Only the commit at the tip of main deploys; an older one would roll production back.
+      # one. Only the commit at the tip of main deploys, because an older one would roll production back.
       - name: Check this is still the newest commit on main
         id: fresh
         env:

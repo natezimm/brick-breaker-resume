@@ -20,11 +20,11 @@ const MAX_HEADING_LENGTH = 40;
  * @property {string} text
  * @property {number} color
  * @property {number} rowIndex
- * @property {number | string} wordIndex position of the word in the résumé, stable across layouts; the typeset rule and bullet dots use `rule-N` and `dot-N`
+ * @property {number | string} wordIndex position of the word in the résumé, stable across layouts. The typeset rule and bullet dots use `rule-N` and `dot-N`
  * @property {boolean} isLastInRow
  * @property {string} kind name | contact | rule | heading | role | date | dot | bullet | body
- * @property {string} [font] CSS font shorthand (typeset layout only)
- * @property {number} [letterSpacing] pixels (typeset layout only)
+ * @property {string} [font] CSS font shorthand, typeset layout only
+ * @property {number} [letterSpacing] pixels, typeset layout only
  */
 
 /**
@@ -76,7 +76,7 @@ export function classifyElements(elements) {
   });
 }
 
-/** The layout the active theme calls for; the document theme is the source of truth. */
+/** The layout for the active theme, read from the document's theme. */
 export function getLayoutMode() {
   const theme =
     typeof document !== 'undefined'
@@ -99,7 +99,7 @@ function createMeasurer() {
     };
   }
 
-  // No canvas text metrics (tests, very old browsers): estimate from the size.
+  // Without canvas text metrics, as in tests or very old browsers, estimate from the size.
   return (text, font) => {
     const size = parseFloat(/([\d.]+)px/.exec(font)?.[1] ?? '16');
     return text.length * size * 0.5;
@@ -122,7 +122,7 @@ async function loadTypesetFonts() {
       timeout,
     ]);
   } catch {
-    // Fall back to whichever face the browser renders; measuring uses the same stack.
+    // Fall back to whichever face the browser renders. Measuring uses the same stack.
   } finally {
     clearTimeout(timer);
   }
@@ -270,7 +270,7 @@ export async function calculateBrickLayout({ mode = getLayoutMode() } = {}) {
  * that fits the whole résumé gets a single level.
  * @param {{elements?: Object[], startAt?: number}} [options] pass the
  *   elements of an earlier plan and where to start to split only the rest,
- *   e.g. after the screen is rotated mid-game
+ *   for example after the screen is rotated mid-game
  * @returns {Promise<{elements: Object[], levels: import('./levels.js').ResumeLevel[]}>}
  */
 export async function planResumeLevels({ elements, startAt = 0 } = {}) {
@@ -314,8 +314,8 @@ export async function calculateBrickLayouts(modes) {
 
 /**
  * Converts a hex color number to a CSS color string.
- * @param {number} hex - Hex color number (e.g., 0xf44336)
- * @returns {string} CSS color string (e.g., '#f44336')
+ * @param {number} hex - Hex color number, such as 0xf44336
+ * @returns {string} CSS color string, such as '#f44336'
  */
 export function hexToCss(hex) {
   return '#' + hex.toString(16).padStart(6, '0');

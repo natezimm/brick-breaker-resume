@@ -27,7 +27,7 @@ const SEAM_MAX = 88;
 
 /**
  * Lets a finger or pen drag the seam between the two looks. A mouse leans
- * the seam by hovering instead (see base.css), which touch screens cannot do.
+ * the seam by hovering instead, in base.css, which touch screens cannot do.
  */
 export function enableSeamDrag(
   overlay = document.getElementById('startOverlay')

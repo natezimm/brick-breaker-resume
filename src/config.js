@@ -6,7 +6,7 @@ export function createConfig(Phaser) {
     width: window.innerWidth,
     height: window.innerHeight,
     parent: 'app',
-    // The page draws the backdrop behind a clear canvas; see styles/themes.css.
+    // The page draws the backdrop behind a clear canvas. See styles/themes.css.
     transparent: true,
     resolution: window.devicePixelRatio,
     dom: {

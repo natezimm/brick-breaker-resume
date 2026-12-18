@@ -2,11 +2,11 @@
 """Checks the rules this repository keeps for every contributor, person or agent.
 
 - A branch name never starts with "claude".
-- Docs (tracked Markdown) never name a server: no IPv4 or IPv6 addresses, home folder paths
-  or SSH user names. Examples use the documentation ranges (192.0.2.0/24,
-  198.51.100.0/24, 203.0.113.0/24) and placeholders such as YOU@host.
-- No tracked file contains a term listed in AGENT_RULES_FORBIDDEN (separated by
-  commas or new lines). CI fills it from the repository variable of the same
+- Docs, meaning tracked Markdown, never name a server. That rules out IPv4 and IPv6
+  addresses, home folder paths and SSH user names. Examples use the documentation ranges
+  192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24, and placeholders such as YOU@host.
+- No tracked file contains a term listed in AGENT_RULES_FORBIDDEN, separated by
+  commas or new lines. CI fills it from the repository variable of the same
   name, so private names are checked without being committed. A match is
   reported by its number in that list, never by the term.
 

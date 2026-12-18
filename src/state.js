@@ -50,8 +50,8 @@ class GameState {
     this.scoreText = null;
     this.totalRows = 0;
     this.paused = true;
-    // Paused by the player (or for them, by a dialog or a hidden tab), as
-    // opposed to the engine's own waits such as the countdown.
+    // Paused by the player, or for them by a dialog or a hidden tab. The
+    // engine's own waits, such as the countdown, don't set it.
     this.userPaused = false;
     this.keys = null;
     this.totalBricks = 0;
@@ -65,8 +65,8 @@ class GameState {
     // The first résumé load has finished. Unlike bricksCreated, a theme
     // switch's rebuild does not clear it.
     this.bricksReady = false;
-    // The résumé split into levels for this screen (see src/levels.js), the
-    // one being played, and the screen size the split was made for.
+    // The résumé split into levels for this screen by src/levels.js, the
+    // level being played, and the screen size the split was made for.
     this.resumeElements = null;
     this.levels = null;
     this.levelIndex = 0;
@@ -80,10 +80,10 @@ class GameState {
     this.ballTrailPoints = [];
     this.paddleTrailGraphics = null;
     this.paddleTrailPoints = [];
-    // Keys of the bricks already broken (a word's position in the résumé), so
-    // a theme switch can lay the rest out again without restoring them.
+    // Keys of the bricks already broken, each a word's position in the résumé,
+    // so a theme switch can lay the rest out again without restoring them.
     this.brokenWords = new Set();
-    // Broken bricks a new split moved into a later level (see bricks.js).
+    // Broken bricks a new split moved into a later level. See bricks.js.
     this.brokenAhead = new Set();
     this.rebuildingBricks = null;
     this.lastHitColor = null;

@@ -25,8 +25,8 @@ module.exports = [
     },
     rules: {
       'no-console': 'off',
-      // Phaser is the heavy part of the game; main.js loads it with import()
-      // after Start so the start screen stays light.
+      // Phaser is the largest part of the game. main.js loads it with import()
+      // after Start so the start screen loads quickly.
       'no-restricted-imports': [
         'error',
         {

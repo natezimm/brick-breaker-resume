@@ -122,9 +122,9 @@ function aimOffPaddle(state) {
 }
 
 /**
- * The player may steer whenever the game is waiting on them or playing: in
- * the 3-2-1 and the wait after a lost ball too. Not while paused, behind the
- * card between levels, or once the game is over.
+ * The player may steer whenever the game is waiting on them or playing,
+ * including the 3-2-1 and the wait after a lost ball. Steering stops while
+ * paused, behind the card between levels and once the game is over.
  */
 function canSteer(state) {
   return Boolean(
@@ -161,7 +161,7 @@ function isDialogOpen() {
   return Boolean(document.querySelector?.('dialog[open]'));
 }
 
-/** Ctrl+P prints and Cmd+P is the browser's too; neither is a pause. */
+/** Ctrl+P and Cmd+P print in the browser, so neither one pauses. */
 function hasModifier(event) {
   return Boolean(event?.ctrlKey || event?.metaKey || event?.altKey);
 }
@@ -175,7 +175,7 @@ function setupControls(scene, state) {
     }
   };
 
-  // A tap moves the paddle as well as a drag, so a touch screen answers at once.
+  // A tap moves the paddle as well as a drag, so the paddle moves on the first touch.
   const steerTo = (pointer) => {
     triggerAudioLoad();
     if (canSteer(state)) {
@@ -186,21 +186,22 @@ function setupControls(scene, state) {
   scene.input.on('pointerdown', steerTo);
 
   const keyboard = scene.input.keyboard;
-  // Not captured: Phaser would otherwise swallow these keys page-wide, so the
-  // arrow keys could not move a slider or radio button in the settings dialog.
+  // These keys are not captured. Captured keys go to Phaser across the whole
+  // page, and the arrow keys could not move a slider or radio button in the
+  // settings dialog.
   // The page never scrolls, so the game needs no capture of its own.
   state.keys = keyboard?.addKeys?.('LEFT,RIGHT,A,D', false) ?? null;
   keyboard?.on('keydown', triggerAudioLoad);
   // Phaser replays its whole key queue on every DOM key event until the next
   // frame, so when frames are slow a second press can bring the first one
-  // back. Each press toggles once, and holding P down does not keep toggling.
+  // back. Each press toggles once, and holding P down toggles only once.
   const handledPauseKeys = new WeakSet();
   keyboard?.on('keydown-P', (event) => {
     if (event) {
       if (handledPauseKeys.has(event) || event.repeat) return;
       handledPauseKeys.add(event);
     }
-    // An open dialog owns the keyboard; closing it counts the game back in.
+    // While a dialog is open, keys go to the dialog. Closing it counts the game back in.
     if (isDialogOpen() || hasModifier(event)) return;
     togglePause(scene, state);
   });
@@ -223,7 +224,7 @@ function loseLife(scene, state) {
         launchBall(state.ball, settings.ballSpeed);
       }
     };
-    // The scene clock stops while the game is paused; a bare timer would not.
+    // The scene clock stops while the game is paused. A plain timer would keep running.
     if (scene.time?.delayedCall) {
       scene.time.delayedCall(GAME_CONSTANTS.LIFE_LOST_RESTART_DELAY, relaunch);
     } else {
@@ -405,7 +406,7 @@ function keepRestingBallOnPaddle(state) {
 }
 
 function updateTrails(scene, state) {
-  // Frozen while paused; the 3-2-1 keeps drawing, as the paddle moves in it.
+  // Frozen while paused. The 3-2-1 keeps drawing, because the paddle moves during it.
   if (!state || state.userPaused) return;
   drawBallTrail(scene, state);
   drawPaddleTrail(scene, state);
@@ -424,7 +425,7 @@ export function create() {
 
   hideGameMessage();
   state.gameEnded = false;
-  // A restarted scene keeps its clock; make sure it runs.
+  // A restarted scene keeps its clock, so start the clock again.
   if (scene.time) scene.time.paused = false;
 
   state.score = GAME_CONSTANTS.INITIAL_SCORE;
@@ -444,7 +445,7 @@ export function create() {
   (async () => {
     await createBricksFromResume(scene, state);
     state.bricksReady = true;
-    // Paused while the résumé loaded: count in once the player resumes.
+    // Paused while the résumé loaded. Count in once the player resumes.
     if (state.userPaused) {
       state.wasInCountdown = true;
       return;

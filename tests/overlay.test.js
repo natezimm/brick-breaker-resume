@@ -165,7 +165,7 @@ describe('start screen seam', () => {
     jest.advanceTimersByTime(1);
     expect(overlay.dataset.relayout).toBe('true');
 
-    // Once a look is chosen the start screen is gone; nothing to lay out.
+    // Once a look is chosen the start screen is gone, so there is nothing to lay out.
     delete overlay.dataset.relayout;
     overlay.classList.add('hidden');
     window.dispatchEvent(new Event('resize'));

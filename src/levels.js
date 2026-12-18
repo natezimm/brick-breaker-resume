@@ -1,7 +1,7 @@
 /**
  * Splits the résumé into levels when it can't all be played on one screen.
  *
- * Each heading opens a section; the name and contact lines join the first.
+ * Each heading opens a section. The name and contact lines join the first.
  * Whole sections share a level while they fit, and a section that doesn't
  * fit beside the last one starts a level of its own. A section too long for
  * one screen carries on into the next level, line by line, and a job title
@@ -11,7 +11,7 @@
 /**
  * @typedef {Object} ResumeLevel
  * @property {Object[]} elements the classified résumé elements to lay out
- * @property {string} title the section the level starts in, e.g. "Projects"
+ * @property {string} title the section the level starts in, such as "Projects"
  * @property {string} [detail] the job the level starts with, if any
  */
 
@@ -89,7 +89,7 @@ function describeLevel(elements, sections) {
  * @param {(elements: Object[]) => boolean} fits whether these elements lay
  *   out on one screen without dropping a word
  * @param {{startAt?: number}} [options] split only the elements from this
- *   index on; earlier ones still name the sections
+ *   index on. Earlier ones still name the sections
  * @returns {ResumeLevel[]}
  */
 export function planLevels(elements, fits, { startAt = 0 } = {}) {

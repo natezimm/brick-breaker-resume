@@ -1,2 +1,1 @@
-/* CSS files are now loaded directly in index.html to avoid chaining critical requests */
-/* See: styles/base.css and styles/components.css */
+/* index.html links each stylesheet in styles/ directly, so no request waits on an @import. */

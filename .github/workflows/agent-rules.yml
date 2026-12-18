@@ -22,7 +22,7 @@ jobs:
         run: python3 scripts/check_agent_rules.py --self-test
       - name: Check branch name and docs
         env:
-          # Private names (an instance, a server account) to keep out of every
+          # Private names, such as an instance or a server account, to keep out of every
           # tracked file. A repository variable, so the list is never committed.
           AGENT_RULES_FORBIDDEN: ${{ vars.AGENT_RULES_FORBIDDEN }}
         run: python3 scripts/check_agent_rules.py
