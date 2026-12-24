@@ -15,7 +15,9 @@
 1. Write a test that fails on the current code, run it, and show the failure. For docs-only work, done_when is the check that covers the files: `npx prettier --check <files>` and `python3 scripts/check_agent_rules.py`.
 2. Make the change.
 3. Run the full suite with `npm run quality`, which runs formatting, lint, Jest coverage and Playwright.
-4. Report every check you ran and its result. For anything still failing, give the expected result, the actual result and the output, and name any check you did not run.
+4. When the change reaches what the player sees or does, play it with the [verify skill](.claude/skills/verify/SKILL.md).
+5. Run `/code-review` on the diff, and fix or answer its findings before marking the pull request ready.
+6. Report every check you ran and its result. For anything still failing, give the expected result, the actual result and the output, and name any check you did not run.
 
 Stop after three attempts at the same failure, or as soon as an attempt gives the same result as the one before, and report what you tried instead of trying again. Never edit, skip or loosen the test that grades a fix to make it pass. If that test is wrong, stop and say why. "Should pass now" is not done. The work is done when done_when passes in this session.
 
@@ -23,6 +25,7 @@ Stop after three attempts at the same failure, or as soon as an attempt gives th
 
 - Commands: [Commands and runtime caveat](#commands-and-runtime-caveat) below.
 - Design: the diagrams in [docs/architecture.md](docs/architecture.md), and [Behavior to preserve](#behavior-to-preserve) below.
+- Principles: [docs/product.md](docs/product.md) (who it is for, what it will not do), [docs/design.md](docs/design.md) (the two looks) and [docs/security.md](docs/security.md) (threat model, including what is not a concern). A change that alters one of them updates it in the same pull request.
 - Code: [Where to work](#where-to-work) below maps `main.js`, `src/`, `styles/` and the résumé parser.
 - Tests: Jest units in `tests/`, with `tests/mockScene.js`, and Playwright tests in `e2e/brick-breaker.spec.js`.
 
