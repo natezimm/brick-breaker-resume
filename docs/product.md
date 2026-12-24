@@ -9,7 +9,7 @@ Brick Breaker Resume is Nathan Zimmerman's résumé as a game: every word is a b
 
 ## Principles
 
-1. **It is a résumé first.** The words are real, in order and legible in both looks. When a screen is too small, the résumé is split into levels rather than shrunk or cut.
+1. **It is a résumé first.** The words are real, in order and legible in both looks. When a screen is too small, the résumé is split into levels rather than cut. Paper's type may shrink a little first, but only to a set minimum that stays readable.
 2. **Nobody has to play.** Download résumé is on the start screen and on the card that ends a game.
 3. **Playing takes one click.** Choosing a look starts the game. The start screen stays light, and the game engine loads only after that choice.
 4. **The Word document is the source.** Changing the résumé means replacing the `.docx`. Nobody edits the generated JSON.
