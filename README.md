@@ -52,7 +52,7 @@ flowchart LR
   class Data,Storage data
 ```
 
-[`docs/architecture.md`](docs/architecture.md) has the system context, the résumé-to-bricks sequence and the delivery pipeline.
+[`docs/architecture.md`](docs/architecture.md) has the system context, the résumé-to-bricks sequence and the delivery pipeline. The principles behind the game are in [`docs/product.md`](docs/product.md), [`docs/design.md`](docs/design.md) and [`docs/security.md`](docs/security.md).
 
 ## Tech stack
 
@@ -127,7 +127,7 @@ scripts/                résumé .docx to JSON parser
 public/assets/          résumé source and generated JSON, sounds
 tests/                  Jest units
 e2e/                    Playwright browser tests
-docs/                   architecture and images
+docs/                   architecture, principles and images
 ```
 
 ## Roadmap
