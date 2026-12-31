@@ -2,7 +2,7 @@ import { THEMES, THEME_LOOKS } from './constants.js';
 import { getGameState } from './state.js';
 import { rebuildBricks } from './bricks.js';
 import { refreshBallTexture, refreshPaddleTexture } from './textures.js';
-import { ballSpeed } from './ballPhysics.js';
+import { rallySpeed } from './ballPhysics.js';
 
 const THEME_STORAGE_KEY = 'brickBreakerTheme';
 const SETTINGS_STORAGE_KEY = 'brickBreakerSettings';
@@ -432,7 +432,7 @@ function updateBallSpeed(scene, state = getGameState(scene)) {
     const dirX = currentVelocity.x / speed;
     const dirY = currentVelocity.y / speed;
 
-    const newSpeed = ballSpeed(settings.ballSpeed);
+    const newSpeed = rallySpeed(settings.ballSpeed, state);
     state.ball.setVelocity(dirX * newSpeed, dirY * newSpeed);
   }
 }

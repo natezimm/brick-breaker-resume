@@ -22,11 +22,18 @@ import {
 import { applyThemeToScene, settings } from './settings.js';
 import { registerGameTextures } from './textures.js';
 import { getBallRestY, getPaddleY } from './playfield.js';
+import { resetPace, sweepIsDue } from './pace.js';
 import {
-  ballSpeed,
+  chargePowerUp,
+  clearPowerUps,
+  hasPower,
+  updatePowerUps,
+} from './powerUps.js';
+import {
   isBallMoving,
   launchBall,
   paddleBounceVelocity,
+  rallySpeed,
   restBall,
 } from './ballPhysics.js';
 
@@ -95,10 +102,17 @@ function setupCollisions(scene, state) {
     aimOffPaddle(state);
   });
 
-  scene.physics.add.collider(state.ball, state.bricksGroup, (ball, brick) => {
-    playSound(scene, AUDIO_KEYS.BRICK_HIT);
-    handleBrickCollision(scene, ball, brick, state);
-  });
+  scene.physics.add.collider(
+    state.ball,
+    state.bricksGroup,
+    (ball, brick) => hitBrick(scene, state, ball, brick),
+    (ball, brick) => {
+      if (!hasPower(state, 'pierce')) return true;
+      // Break it here and call off the bounce, so the ball carries on through.
+      hitBrick(scene, state, ball, brick);
+      return false;
+    }
+  );
 
   scene.physics.world.on('worldbounds', (body, up, down) => {
     if (down && body.gameObject === state.ball) {
@@ -106,6 +120,19 @@ function setupCollisions(scene, state) {
       loseLife(scene, state);
     }
   });
+}
+
+function breakBrick(scene, state, ball, brick) {
+  playSound(scene, AUDIO_KEYS.BRICK_HIT);
+  handleBrickCollision(scene, ball, brick, state);
+}
+
+/** The ball broke a brick, which counts toward the rally and the next power-up. */
+function hitBrick(scene, state, ball, brick) {
+  breakBrick(scene, state, ball, brick);
+  state.rally += 1;
+  state.idleTime = 0;
+  chargePowerUp(state, brick);
 }
 
 /** A ball landing on the paddle's top leaves at the angle the player aimed. */
@@ -116,7 +143,7 @@ function aimOffPaddle(state) {
   const { x, y } = paddleBounceVelocity(
     ball,
     paddle,
-    ballSpeed(settings.ballSpeed)
+    rallySpeed(settings.ballSpeed, state)
   );
   ball.setVelocity(x, y);
 }
@@ -210,6 +237,8 @@ function setupControls(scene, state) {
 
 function loseLife(scene, state) {
   state.decrementLives();
+  state.rally = 0;
+  clearPowerUps(scene, state);
 
   if (state.lives > 0) {
     // The next ball waits over the paddle, wherever the player left it.
@@ -281,11 +310,13 @@ function drawBallTrail(scene, state) {
   if (!graphics.clear || !graphics.fillStyle || !graphics.fillCircle) return;
 
   const glass = isGlassTheme();
+  // A piercing ball burns brighter in Glass and drags more ink on Paper.
+  const strength = hasPower(state, 'pierce') ? 2.4 : 1;
   state.ballTrailPoints = addTrailPoint(state.ballTrailPoints, {
     x: state.ball.x,
     y: state.ball.y,
     radius: GAME_CONSTANTS.BALL_RADIUS,
-    alpha: glass ? 0.3 : 0.16,
+    alpha: (glass ? 0.3 : 0.16) * strength,
   });
 
   graphics.clear();
@@ -456,6 +487,23 @@ export function create() {
   })();
 }
 
+/** Power-ups and the last few bricks run only while the game is in play. */
+function updatePlay(scene, state, delta) {
+  if (
+    !state.bricksCreated ||
+    state.paused ||
+    state.gameEnded ||
+    state.betweenLevels
+  ) {
+    return;
+  }
+  updatePowerUps(scene, state, delta);
+  if (sweepIsDue(state, state.bricksGroup.countActive(), delta)) {
+    const brick = state.bricksGroup.getChildren().find((b) => b.active);
+    if (brick) breakBrick(scene, state, state.ball, brick);
+  }
+}
+
 export function update(time, delta) {
   const scene = this;
   const state = scene.gameState;
@@ -463,6 +511,7 @@ export function update(time, delta) {
   if (state) {
     movePaddleWithKeys(state, delta);
     keepRestingBallOnPaddle(state);
+    updatePlay(scene, state, delta);
   }
 
   if (
@@ -471,6 +520,8 @@ export function update(time, delta) {
     state.lives > 0 &&
     !state.gameEnded
   ) {
+    clearPowerUps(scene, state);
+    resetPace(state);
     if (hasNextLevel(state)) {
       finishLevel(scene, state);
     } else {

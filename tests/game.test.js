@@ -87,6 +87,53 @@ describe('game scene', () => {
     expect(load.audio).not.toHaveBeenCalled();
   });
 
+  test('a piercing ball breaks a brick without bouncing off it', () => {
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    const process = scene.processors[1];
+
+    expect(process('ball', {})).toBe(true);
+    expect(handleBrickCollision).not.toHaveBeenCalled();
+
+    state.power = { type: 'pierce', left: 1000 };
+    expect(process('ball', {})).toBe(false);
+    expect(handleBrickCollision).toHaveBeenCalledTimes(1);
+    expect(state.rally).toBe(1);
+
+    // A lost ball ends the rally and the power-up.
+    state.livesBalls = [];
+    scene.physics.world.emit('worldbounds', state.ball.body, false, true);
+    expect(state.rally).toBe(0);
+    expect(state.power).toBeNull();
+  });
+
+  test('the last bricks break by themselves, but not while paused', () => {
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    const last = { active: true, destroyed: false };
+    state.bricksGroup.items.push({ active: false, destroyed: true }, last);
+    state.bricksCreated = true;
+    state.totalBricks = 50;
+    state.ball.setVelocity(100, -100);
+
+    state.paused = true;
+    update.call(scene, 0, GAME_CONSTANTS.SWEEP_DELAY);
+    expect(handleBrickCollision).not.toHaveBeenCalled();
+
+    state.paused = false;
+    update.call(scene, 0, GAME_CONSTANTS.SWEEP_DELAY);
+    expect(handleBrickCollision).toHaveBeenCalledWith(
+      scene,
+      state.ball,
+      last,
+      state
+    );
+    // It is not the player's hit, so the rally doesn't grow.
+    expect(state.rally).toBe(0);
+  });
+
   test('sounds are MP3s, and download only while sound is on', async () => {
     _setAudioLoaded(false);
     settings.soundEnabled = false;

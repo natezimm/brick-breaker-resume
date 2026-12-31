@@ -7,6 +7,17 @@ export function ballSpeed(speedSetting = 1) {
   return GAME_CONSTANTS.BALL_SPEED * speedSetting;
 }
 
+/**
+ * Ball speed in this rally. Every brick broken since the last lost ball makes
+ * it a little faster, so a long rally builds up and a lost ball eases off.
+ */
+export function rallySpeed(speedSetting, state) {
+  const { RALLY_SPEED_STEP: step, RALLY_SPEED_MAX: max } = GAME_CONSTANTS;
+  return (
+    ballSpeed(speedSetting) * (1 + Math.min(max, (state?.rally ?? 0) * step))
+  );
+}
+
 /** A velocity of `speed` heading up, tilted `degrees` from vertical (negative is left). */
 export function velocityAtAngle(speed, degrees) {
   const radians = degrees * RADIANS_PER_DEGREE;
@@ -22,8 +33,8 @@ export function launchVelocity(speed, random = Math.random) {
 
 /**
  * The player aims with the paddle: the ball leaves at an angle set by where it
- * landed, straight up from the centre and wider toward either end. Speed stays
- * the same, so aiming never speeds the game up or slows it down.
+ * landed, straight up from the centre and wider toward either end. The
+ * angle never changes the speed, which the caller sets.
  */
 export function paddleBounceVelocity(ball, paddle, speed) {
   const halfWidth = (paddle.displayWidth || paddle.width || 1) / 2;

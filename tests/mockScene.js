@@ -162,6 +162,7 @@ export function createMockScene() {
 
   const staticGroup = {
     items: [],
+    getChildren: () => staticGroup.items,
     add: jest.fn((obj) => {
       staticGroup.items.push(obj);
       return obj;
@@ -172,6 +173,7 @@ export function createMockScene() {
   };
 
   const colliders = [];
+  const processors = [];
 
   const physicsAdd = {
     existing: jest.fn((obj) => {
@@ -181,8 +183,9 @@ export function createMockScene() {
       };
     }),
     image: jest.fn((x, y, texture) => new MockPhysicsImage(x, y, texture)),
-    collider: jest.fn((a, b, cb) => {
+    collider: jest.fn((a, b, cb, process) => {
       colliders.push(cb);
+      processors.push(process);
       return cb;
     }),
     staticGroup: jest.fn(() => staticGroup),
@@ -241,6 +244,7 @@ export function createMockScene() {
     scale: { resize: jest.fn() },
     scene: { scenes: [] },
     colliders,
+    processors,
   };
 
   return scene;
