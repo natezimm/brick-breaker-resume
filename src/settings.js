@@ -134,12 +134,13 @@ const isNumberIn = (min, max) => (value) =>
 const isColor = (value) =>
   Number.isInteger(value) && isNumberIn(0, 0xffffff)(value);
 
-// What may be stored, and the values accepted back. The numbers are the
-// widest range the sliders in index.html allow.
+// What may be stored, and the values accepted back. The paddle slider goes up
+// to a third of the window, so its limit here only rules out nonsense, and
+// fitPaddleWidthToWindow trims the rest.
 const STORED_SETTINGS = {
   soundEnabled: (value) => typeof value === 'boolean',
   ballSpeed: isNumberIn(0.5, 2),
-  paddleWidth: isNumberIn(20, 200),
+  paddleWidth: isNumberIn(20, 4000),
   ballColor: isColor,
   paddleColor: isColor,
 };
@@ -290,7 +291,6 @@ export function setupSettings(game) {
 
   applyLookColors(settings.theme);
   soundToggle.checked = settings.soundEnabled;
-  paddleWidthSlider.value = settings.paddleWidth;
   if (paddleWidthValue) paddleWidthValue.textContent = settings.paddleWidth;
   ballSpeedSlider.value = settings.ballSpeed;
   if (ballSpeedValue)
@@ -395,6 +395,7 @@ function fitPaddleWidthToWindow(slider, valueLabel, getScene) {
   const minWidth = parseInt(slider.min, 10) || 20;
   const maxWidth = Math.max(minWidth, Math.floor(window.innerWidth / 3));
   slider.max = maxWidth;
+  slider.value = settings.paddleWidth;
 
   if (settings.paddleWidth > maxWidth) {
     // Kept on the slider's steps, so the thumb lands where the value says.

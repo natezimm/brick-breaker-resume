@@ -132,6 +132,24 @@ describe('settings modal interactions', () => {
     forgetInMemory();
   });
 
+  test('a paddle wider than 200px, which a wide window allows, is remembered', () => {
+    window.innerWidth = 1280;
+    const slider = document.getElementById('paddleWidthSlider');
+    slider.max = '200';
+    setupSettings(game);
+    slider.value = '250';
+    slider.dispatchEvent(new Event('input'));
+
+    // A new visit starts with the slider's range from index.html.
+    forgetInMemory();
+    slider.max = '200';
+    restoreSettings();
+    setupSettings(game);
+    expect(settings.paddleWidth).toBe(250);
+    expect(slider.value).toBe('250');
+    forgetInMemory();
+  });
+
   test('a paddle trimmed to fit a narrow window is not what gets remembered', () => {
     localStorage.setItem('brickBreakerSettings', '{"paddleWidth":180}');
     forgetInMemory();
