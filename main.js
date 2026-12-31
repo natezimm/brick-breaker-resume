@@ -1,6 +1,11 @@
 import { createConfig } from './src/config.js';
 import { setupUIButtons, setupWindowResize } from './src/ui.js';
-import { applyTheme, initializeTheme, setupSettings } from './src/settings.js';
+import {
+  applyTheme,
+  initializeTheme,
+  restoreSettings,
+  setupSettings,
+} from './src/settings.js';
 import {
   enableSeamDrag,
   relayoutOverlayOnResize,
@@ -8,6 +13,7 @@ import {
 } from './src/overlay.js';
 
 initializeTheme();
+restoreSettings();
 renderOverlayBricks();
 enableSeamDrag();
 relayoutOverlayOnResize();
