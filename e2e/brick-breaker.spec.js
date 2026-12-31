@@ -319,6 +319,37 @@ test.describe('brick breaker resume', () => {
     }
   });
 
+  test('a five-digit score fits in the HUD on small phones', async ({
+    page,
+  }) => {
+    for (const look of ['Paper', 'Glass']) {
+      await page.setViewportSize({ width: 390, height: 780 });
+      await page.goto('/');
+      await startGame(page, look);
+      await expect(page.locator('#hudLevel')).toBeVisible();
+
+      for (const width of [320, 360, 393]) {
+        await page.setViewportSize({ width, height: 780 });
+        const box = await page.evaluate(() => {
+          document.getElementById('hudScoreValue').textContent = '88,888';
+          const rect = (id) =>
+            document.getElementById(id).getBoundingClientRect();
+          return {
+            lives: rect('hudLives'),
+            controls: rect('controls'),
+            score: rect('hudScore'),
+            value: rect('hudScoreValue'),
+          };
+        });
+        expect(box.lives.left).toBeGreaterThanOrEqual(0);
+        expect(box.lives.right).toBeLessThanOrEqual(box.controls.left);
+        expect(box.controls.right).toBeLessThanOrEqual(box.score.left);
+        expect(box.value.right).toBeLessThanOrEqual(width);
+        expect(box.score.right).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
   test('a lost game offers Play again, which starts a fresh game', async ({
     page,
   }) => {
