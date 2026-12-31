@@ -1,6 +1,6 @@
 # Architecture
 
-Brick Breaker Resume is a static Vite site. A build step turns the résumé `.docx` into `public/assets/resume.json`. In the browser, `main.js` draws the start screen from that data and loads Phaser 4 only once a player picks a look. There is no server-side code. nginx on a GCP VM serves the built `dist/` folder.
+Brick Breaker Resume is a static Vite site. A build step turns the résumé `.docx` into `public/assets/resume.json`. The build also writes the résumé into `resume.html`, a plain page to read or print. In the browser, `main.js` draws the start screen from that data and loads Phaser 4 only once a player picks a look. There is no server-side code. nginx on a GCP VM serves the built `dist/` folder.
 
 The diagrams use the shared palette from the portfolio's [workspace architecture](https://github.com/natezimm/nathanzimmerman.com/blob/main/docs/architecture.md), which also shows how this game fits among the other projects.
 
@@ -12,7 +12,7 @@ flowchart LR
   Portfolio["nathanzimmerman.com<br/>portfolio"] -->|"links to"| Site
   Owner["Résumé owner"] -->|"edits"| Docx["Résumé .docx<br/>in this repo"]
   Docx -->|"parsed at build time"| Site
-  Site --> Storage["Browser localStorage<br/>theme, high score"]
+  Site --> Storage["Browser localStorage<br/>theme, settings, high score"]
 
   classDef user fill:#f8fafc,stroke:#475569,color:#0f172a
   classDef site fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
@@ -35,7 +35,7 @@ flowchart LR
   Phaser --> Layout
   Layout -->|"fetch"| Data["resume.json<br/>public/assets"]
   Layout --> Bricks["DOM bricks<br/>src/brickDom.js"]
-  Page --> Storage["localStorage<br/>theme, high score"]
+  Page --> Storage["localStorage<br/>theme, settings, high score"]
 
   classDef user fill:#f8fafc,stroke:#475569,color:#0f172a
   classDef client fill:#dcfce7,stroke:#15803d,color:#14532d
@@ -61,7 +61,8 @@ sequenceDiagram
 
   Build->>Parser: prebuild hook
   Parser->>Parser: Mammoth converts .docx to HTML, JSDOM reads it
-  Parser-->>Build: resume.json, a list of { tag, text }
+  Parser-->>Build: resume.json, a list of { tag, text, links }
+  Build->>Build: vite.config.js writes the résumé into resume.html
   Note over Page: In the browser
   Page->>Layout: calculateBrickLayouts(['typeset', 'wall'])
   Layout-->>Page: both layouts, each word with its wordIndex
@@ -107,6 +108,8 @@ flowchart LR
 - `src/game.js` runs the scene lifecycle and gameplay. `src/state.js` holds per-scene state. `src/config.js` and `src/constants.js` hold configuration and each look's defaults.
 - `src/brickLayout.js` computes the Glass wall and `src/typeset.js` the Paper page. `src/brickDom.js` renders bricks for both the start screen and the game. `src/levels.js` splits the résumé into levels when it doesn't fit on one screen. `src/bricks.js` pairs layouts with physics bodies, plays one level at a time and handles hits.
 - `src/ui.js`, `src/settings.js` and `src/overlay.js` are the DOM UI, the settings controls and the start screen. The DOM UI covers the HUD, messages, pause and dialogs. `src/dialogs.js` opens the native dialogs, `src/ballPhysics.js` holds launch and paddle-aim maths, and `src/playfield.js` places the paddle above the HUD.
+- `src/pace.js` and `src/powerUps.js` keep a level moving: the last few bricks and the power-ups.
+- `src/resumePage.js` turns `resume.json` into the HTML of `resume.html` at build time.
 - `scripts/` parses the résumé. It is CommonJS and runs only at build time.
 
 ## Quality gates

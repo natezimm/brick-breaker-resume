@@ -350,6 +350,46 @@ test.describe('brick breaker resume', () => {
     }
   });
 
+  test('the résumé can be read as a page without playing', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Read résumé' }).click();
+
+    await expect(page).toHaveURL(/resume\.html$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Nathan Zimmerman' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'WORK HISTORY' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'GitHub', exact: true })
+    ).toHaveAttribute('href', /github\.com\/natezimm$/);
+    await expect(
+      page.getByRole('button', { name: 'Print or save as PDF' })
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      )
+    ).toBe(true);
+  });
+
+  test('settings are still there on the next visit', async ({ page }) => {
+    await page.goto('/');
+    await startGame(page);
+    await page.getByRole('button', { name: 'Open settings' }).click();
+    const speed = page.getByLabel('Ball Speed');
+    await speed.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(speed).toHaveValue('1.1');
+
+    await page.reload();
+    await startGame(page);
+    await page.getByRole('button', { name: 'Open settings' }).click();
+    await expect(speed).toHaveValue('1.1');
+    await expect(page.locator('#ballSpeedValue')).toHaveText('1.1');
+  });
+
   test('a lost game offers Play again, which starts a fresh game', async ({
     page,
   }) => {

@@ -64,6 +64,33 @@ describe('generate_resume_json script helpers', () => {
     ]);
   });
 
+  test('extractResumeElements keeps the web and email links of each entry', () => {
+    const elements = extractResumeElements(`
+      <p><a href="mailto:me@example.com">me@example.com</a></p>
+      <ul><li><a href="https://example.com/a">Thing</a> - Built it.</li></ul>
+      <p><a href="javascript:alert(1)">Bad</a> <a id="mark"></a></p>
+    `);
+
+    expect(elements).toEqual([
+      {
+        tag: 'p',
+        text: 'me@example.com',
+        links: [{ text: 'me@example.com', href: 'mailto:me@example.com' }],
+      },
+      {
+        tag: 'li',
+        text: 'Thing - Built it.',
+        links: [{ text: 'Thing', href: 'https://example.com/a' }],
+      },
+      { tag: 'p', text: 'Bad' },
+    ]);
+    expect(() =>
+      validateResumeElements([
+        { tag: 'p', text: 'Bad', links: [{ text: 'Bad', href: 'data:x' }] },
+      ])
+    ).toThrow('invalid link');
+  });
+
   test('validateResumeElements enforces the generated schema', () => {
     expect(validateResumeElements([{ tag: 'p', text: 'Valid text' }])).toEqual([
       { tag: 'p', text: 'Valid text' },

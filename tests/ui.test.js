@@ -229,11 +229,13 @@ describe('ui helpers', () => {
 
     const links = [...overlay.querySelectorAll('a.gm-action')];
     expect(links.map((link) => link.textContent)).toEqual([
+      'Read résumé',
       'Download résumé',
       'Portfolio',
     ]);
-    expect(links[0].hasAttribute('download')).toBe(true);
-    expect(links[1].target).toBe('_blank');
+    expect(links[0].getAttribute('href')).toBe('resume.html');
+    expect(links[1].hasAttribute('download')).toBe(true);
+    expect(links[2].target).toBe('_blank');
 
     playAgain.click();
     expect(scene.scene.restart).toHaveBeenCalled();

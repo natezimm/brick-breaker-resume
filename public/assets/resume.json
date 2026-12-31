@@ -9,7 +9,13 @@
   },
   {
     "tag": "p",
-    "text": "nathan.a.zimmerman@gmail.com"
+    "text": "nathan.a.zimmerman@gmail.com",
+    "links": [
+      {
+        "text": "nathan.a.zimmerman@gmail.com",
+        "href": "mailto:nathan.a.zimmerman@gmail.com"
+      }
+    ]
   },
   {
     "tag": "p",
@@ -17,15 +23,33 @@
   },
   {
     "tag": "p",
-    "text": "nathanzimmerman.com"
+    "text": "nathanzimmerman.com",
+    "links": [
+      {
+        "text": "nathanzimmerman.com",
+        "href": "http://www.nathanzimmerman.com/"
+      }
+    ]
   },
   {
     "tag": "p",
-    "text": "LinkedIn"
+    "text": "LinkedIn",
+    "links": [
+      {
+        "text": "LinkedIn",
+        "href": "http://linkedin.com/in/zimmermannathan"
+      }
+    ]
   },
   {
     "tag": "p",
-    "text": "GitHub"
+    "text": "GitHub",
+    "links": [
+      {
+        "text": "GitHub",
+        "href": "http://github.com/natezimm"
+      }
+    ]
   },
   {
     "tag": "p",
@@ -97,19 +121,59 @@
   },
   {
     "tag": "li",
-    "text": "Wheelhouse - Built a family calendar for a wall touch screen and phones with ASP.NET Core, Angular and PostgreSQL. Syncs with Google Calendar and pushes live updates over SignalR. | calendar.nathanzimmerman.com"
+    "text": "Wheelhouse - Built a family calendar for a wall touch screen and phones with ASP.NET Core, Angular and PostgreSQL. Syncs with Google Calendar and pushes live updates over SignalR. | calendar.nathanzimmerman.com",
+    "links": [
+      {
+        "text": "Wheelhouse",
+        "href": "https://github.com/natezimm/wheelhouse"
+      },
+      {
+        "text": "calendar.nathanzimmerman.com",
+        "href": "https://calendar.nathanzimmerman.com/"
+      }
+    ]
   },
   {
     "tag": "li",
-    "text": "Rabbit Ears - Built a 90s-style TV that plays folders of old shows as channels, using .NET, Angular, SignalR and WebGL CRT shaders, with a phone as the remote. | rabbitears.nathanzimmerman.com"
+    "text": "Rabbit Ears - Built a 90s-style TV that plays folders of old shows as channels, using .NET, Angular, SignalR and WebGL CRT shaders, with a phone as the remote. | rabbitears.nathanzimmerman.com",
+    "links": [
+      {
+        "text": "Rabbit Ears",
+        "href": "https://github.com/natezimm/rabbit-ears"
+      },
+      {
+        "text": "rabbitears.nathanzimmerman.com",
+        "href": "https://rabbitears.nathanzimmerman.com/"
+      }
+    ]
   },
   {
     "tag": "li",
-    "text": "Know Ball - Built daily sports trivia games, mostly NBA, with an ASP.NET Core API, Angular and PostgreSQL. A nightly import loads every NBA player since 1947. | knowball.nathanzimmerman.com"
+    "text": "Know Ball - Built daily sports trivia games, mostly NBA, with an ASP.NET Core API, Angular and PostgreSQL. A nightly import loads every NBA player since 1947. | knowball.nathanzimmerman.com",
+    "links": [
+      {
+        "text": "Know Ball",
+        "href": "https://github.com/natezimm/know-ball"
+      },
+      {
+        "text": "knowball.nathanzimmerman.com",
+        "href": "https://knowball.nathanzimmerman.com/"
+      }
+    ]
   },
   {
     "tag": "li",
-    "text": "Brick Breaker Resume - Built a Phaser game that turns a Word résumé into a playable level, where every word is a brick, with responsive scaling and saved high scores. | resume.nathanzimmerman.com"
+    "text": "Brick Breaker Resume - Built a Phaser game that turns a Word résumé into a playable level, where every word is a brick, with responsive scaling and saved high scores. | resume.nathanzimmerman.com",
+    "links": [
+      {
+        "text": "Brick Breaker Resume",
+        "href": "https://github.com/natezimm/brick-breaker-resume"
+      },
+      {
+        "text": "resume.nathanzimmerman.com",
+        "href": "https://resume.nathanzimmerman.com/"
+      }
+    ]
   },
   {
     "tag": "p",
