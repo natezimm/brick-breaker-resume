@@ -425,6 +425,33 @@
   }
 }
 
+/* At 320px every pixel counts, and the system font can be a wide one. */
+@media (max-width: 350px) {
+  #hud {
+    gap: 3px;
+    padding-right: max(4px, env(safe-area-inset-right, 0px));
+    padding-left: max(4px, env(safe-area-inset-left, 0px));
+  }
+
+  :root[data-theme='dark'] .hud-lives,
+  :root[data-theme='dark'] .hud-score {
+    padding: 0 7px;
+  }
+
+  :root[data-theme='dark'] .hud-value {
+    font-size: 15px;
+  }
+
+  :root[data-theme='light'] .hud-lives,
+  :root[data-theme='light'] .hud-score {
+    padding: 0 2px;
+  }
+
+  :root[data-theme='light'] .hud-value {
+    font-size: 19px;
+  }
+}
+
 /* ---------- Dialogs ---------- */
 
 /*
