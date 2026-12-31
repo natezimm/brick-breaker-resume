@@ -236,8 +236,9 @@ function setupControls(scene, state) {
 }
 
 function loseLife(scene, state) {
+  if (state.gameEnded) return;
   state.decrementLives();
-  state.rally = 0;
+  resetPace(state);
   clearPowerUps(scene, state);
 
   if (state.lives > 0) {
@@ -250,7 +251,12 @@ function loseLife(scene, state) {
 
     const relaunch = () => {
       // A countdown that ended in the meantime has already launched it.
-      if (state.ball?.body && state.lives > 0 && !isBallMoving(state.ball)) {
+      if (
+        state.ball?.body &&
+        state.lives > 0 &&
+        !state.gameEnded &&
+        !isBallMoving(state.ball)
+      ) {
         launchBall(state.ball, settings.ballSpeed);
       }
     };

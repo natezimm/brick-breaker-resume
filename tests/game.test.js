@@ -134,6 +134,30 @@ describe('game scene', () => {
     expect(state.rally).toBe(0);
   });
 
+  test('a lost ball calls off the sweep, and never relaunches after a win', () => {
+    jest.useFakeTimers();
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    const loseBall = () =>
+      scene.physics.world.emit('worldbounds', state.ball.body, false, true);
+    state.idleTime = GAME_CONSTANTS.SWEEP_DELAY - 1;
+    state.sweeping = true;
+
+    loseBall();
+    expect(state).toMatchObject({ idleTime: 0, sweeping: false });
+
+    state.gameEnded = true;
+    jest.advanceTimersByTime(GAME_CONSTANTS.LIFE_LOST_RESTART_DELAY);
+    expect(state.ball.body.velocity).toEqual({ x: 0, y: 0 });
+
+    const { lives } = state;
+    loseBall();
+    expect(state.lives).toBe(lives);
+    expect(showGameOver).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
   test('sounds are MP3s, and download only while sound is on', async () => {
     _setAudioLoaded(false);
     settings.soundEnabled = false;
