@@ -42,11 +42,11 @@ function loadAudioLazy(scene) {
   if (audioLoaded || audioLoadPromise) return audioLoadPromise;
 
   audioLoadPromise = new Promise((resolve) => {
-    scene.load.audio(AUDIO_KEYS.BALL_HIT, 'assets/sounds/ball-hit.wav');
-    scene.load.audio(AUDIO_KEYS.BRICK_HIT, 'assets/sounds/brick-hit.wav');
-    scene.load.audio(AUDIO_KEYS.LOSE_LIFE, 'assets/sounds/lose-life.wav');
-    scene.load.audio(AUDIO_KEYS.WIN_GAME, 'assets/sounds/win-game.wav');
-    scene.load.audio(AUDIO_KEYS.GAME_OVER, 'assets/sounds/game-over.wav');
+    scene.load.audio(AUDIO_KEYS.BALL_HIT, 'assets/sounds/ball-hit.mp3');
+    scene.load.audio(AUDIO_KEYS.BRICK_HIT, 'assets/sounds/brick-hit.mp3');
+    scene.load.audio(AUDIO_KEYS.LOSE_LIFE, 'assets/sounds/lose-life.mp3');
+    scene.load.audio(AUDIO_KEYS.WIN_GAME, 'assets/sounds/win-game.mp3');
+    scene.load.audio(AUDIO_KEYS.GAME_OVER, 'assets/sounds/game-over.mp3');
 
     scene.load.once('complete', () => {
       audioLoaded = true;
@@ -168,8 +168,9 @@ function hasModifier(event) {
 
 function setupControls(scene, state) {
   let audioTriggered = false;
+  // With sound off there is nothing to download until it is turned on.
   const triggerAudioLoad = () => {
-    if (!audioTriggered) {
+    if (!audioTriggered && settings.soundEnabled) {
       audioTriggered = true;
       loadAudioLazy(scene);
     }

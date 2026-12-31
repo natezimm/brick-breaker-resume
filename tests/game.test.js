@@ -87,6 +87,26 @@ describe('game scene', () => {
     expect(load.audio).not.toHaveBeenCalled();
   });
 
+  test('sounds are MP3s, and download only while sound is on', async () => {
+    _setAudioLoaded(false);
+    settings.soundEnabled = false;
+    const scene = createMockScene();
+    create.call(scene);
+
+    scene.input.events['pointermove']({ x: 100 });
+    expect(scene.load.audio).not.toHaveBeenCalled();
+
+    settings.soundEnabled = true;
+    scene.input.events['pointermove']({ x: 120 });
+    expect(scene.load.audio).toHaveBeenCalledTimes(5);
+    scene.load.audio.mock.calls.forEach(([, url]) =>
+      expect(url).toMatch(/\.mp3$/)
+    );
+
+    scene.input.events['pointermove']({ x: 140 });
+    expect(scene.load.audio).toHaveBeenCalledTimes(5);
+  });
+
   test('create configures scene, physics, and controls', async () => {
     jest.useFakeTimers();
     const scene = createMockScene();
