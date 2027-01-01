@@ -26,19 +26,19 @@
     "node": "26.x"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.7",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/newsreader": "^5.3.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "babel-jest": "^30.5.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "mammoth": "^1.13.1",
-    "prettier": "^3.10.2",
-    "vite": "^8.4.2"
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "phaser": "^4.3.0"
