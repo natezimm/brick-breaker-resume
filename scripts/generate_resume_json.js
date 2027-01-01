@@ -9,6 +9,8 @@ const DEFAULT_INPUT = path.join(
 );
 const DEFAULT_OUTPUT = path.join(__dirname, '../public/assets/resume.json');
 
+const LINK_PATTERN = /^(https?:\/\/|mailto:)/;
+
 function printHelp() {
   return [
     'Usage: node scripts/generate_resume_json.js [--input path/to/resume.docx] [--output path/to/resume.json]',
@@ -78,13 +80,26 @@ function validatePaths({ input, output }) {
   }
 }
 
-function pushTextBlocks(elements, tag, text) {
-  text
+/** The web and email links in a node, in the order they appear. */
+function findLinks(node) {
+  return [...node.querySelectorAll('a[href]')]
+    .map((link) => ({
+      text: link.textContent.trim(),
+      href: link.getAttribute('href'),
+    }))
+    .filter(({ text, href }) => text && LINK_PATTERN.test(href));
+}
+
+function pushTextBlocks(elements, tag, node) {
+  const allLinks = findLinks(node);
+
+  node.textContent
     .split(/[\n•]/)
     .map((block) => block.trim())
     .filter((block) => block.length > 0)
     .forEach((block) => {
-      elements.push({ tag, text: block });
+      const links = allLinks.filter((link) => block.includes(link.text));
+      elements.push({ tag, text: block, ...(links.length && { links }) });
     });
 }
 
@@ -102,12 +117,12 @@ function extractResumeElements(html) {
     // textContent would run the items together without a separator.
     if (tag === 'ul' || tag === 'ol') {
       node.querySelectorAll('li').forEach((item) => {
-        pushTextBlocks(elements, 'li', item.textContent);
+        pushTextBlocks(elements, 'li', item);
       });
       return;
     }
 
-    pushTextBlocks(elements, tag, node.textContent);
+    pushTextBlocks(elements, tag, node);
   });
 
   return elements;
@@ -137,6 +152,12 @@ function validateResumeElements(elements) {
     if (typeof element.text !== 'string' || element.text.trim().length === 0) {
       throw new Error(`Resume element ${index} has empty text`);
     }
+
+    (element.links ?? []).forEach((link) => {
+      if (!element.text.includes(link.text) || !LINK_PATTERN.test(link.href)) {
+        throw new Error(`Resume element ${index} has an invalid link`);
+      }
+    });
   });
 
   return elements;

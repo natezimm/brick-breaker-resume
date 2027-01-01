@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta
+      name="description"
+      content="Nathan Zimmerman's résumé as a plain page to read, print or save as a PDF."
+    />
+    <link
+      rel="canonical"
+      href="https://resume.nathanzimmerman.com/resume.html"
+    />
+    <!-- Security: the same limits as index.html, without inline scripts -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Résumé | Nathan Zimmerman</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/resume.css" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  </head>
+  <body>
+    <nav class="page-actions" aria-label="Résumé">
+      <a href="./">Play it as a game</a>
+      <a href="assets/Nathan%20Zimmerman%20Resume.docx" download
+        >Download as Word</a
+      >
+      <button id="printResume" type="button">Print or save as PDF</button>
+    </nav>
+    <main>
+      <!-- resume -->
+    </main>
+    <script type="module" src="./src/resumePrint.js"></script>
+  </body>
+</html>

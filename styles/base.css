@@ -431,6 +431,19 @@ canvas {
   pointer-events: none;
 }
 
+/* A falling power-up. Its size matches POWER_UP_WIDTH and HEIGHT in constants.js. */
+.power-up {
+  position: fixed;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 24px;
+  box-sizing: border-box;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brick-particle,
   .brick-ring,

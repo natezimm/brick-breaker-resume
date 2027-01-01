@@ -39,6 +39,25 @@ export const GAME_CONSTANTS = {
   // The least room left between the lowest brick and the paddle.
   BRICK_PADDLE_CLEARANCE: 44,
   TRAIL_LENGTH: 7,
+  // Each brick broken since the last lost ball adds this share of the set
+  // speed, up to the most.
+  RALLY_SPEED_STEP: 0.01,
+  RALLY_SPEED_MAX: 0.6,
+  // Once this share of a level is left, and the ball has hit nothing for the
+  // delay, the last bricks break one after another. Times are in ms.
+  SWEEP_SHARE: 0.1,
+  SWEEP_MIN: 3,
+  SWEEP_MAX: 10,
+  SWEEP_DELAY: 6000,
+  SWEEP_INTERVAL: 160,
+  // One power-up falls for this many bricks, at this speed in px/s. The size
+  // matches .power-up in styles/base.css.
+  POWER_UP_EVERY: 12,
+  POWER_UP_SPEED: 170,
+  POWER_UP_WIDTH: 64,
+  POWER_UP_HEIGHT: 24,
+  // How much wider the Wide power-up makes the paddle, up to half the window.
+  WIDE_PADDLE_SCALE: 1.6,
 };
 
 export const COLORS = {

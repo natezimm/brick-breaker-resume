@@ -19,7 +19,9 @@ A Phaser 4 browser game that turns a Word résumé into a Brick Breaker level. E
 - **Your résumé is the level.** A build step parses the `.docx` into words, and each word becomes a brick sized to fit it. Higher rows score more.
 - **Two complete looks.** Glass lays the words out as a wall of glowing bricks. Paper typesets the résumé as a printed page, where each broken word leaves a faint impression. The start screen shows both, split down the middle; drag or hover the seam, then pick a side.
 - **Switch looks mid-game.** Changing the theme in settings re-lays the page in the other look and keeps every word you have already broken.
-- **Settings that pause the game.** Ball and paddle colors with a live preview, paddle width, ball speed and sound.
+- **Settings that pause the game.** Ball and paddle colors with a live preview, paddle width, ball speed and sound, all remembered on your next visit.
+- **A pace that builds.** The ball speeds up through a rally. Every twelfth brick drops a power-up: Pierce sends the ball through bricks, and Wide grows the paddle. The last few words clear themselves if the ball keeps missing them.
+- **A résumé without the game.** [`resume.html`](https://resume.nathanzimmerman.com/resume.html) is the same résumé as a plain page, ready to read, print or save as a PDF.
 - **Lives, score and a saved best.** The HUD shows a pip per life, the score and your best, which persists in the browser. Pause with the button or `P`, and play resumes after a countdown.
 - **Mouse and touch.** Works on desktop and phones, and the layout follows window resizes.
 
@@ -42,7 +44,7 @@ flowchart LR
   Phaser --> Layout
   Layout -->|"fetch"| Data["resume.json<br/>public/assets"]
   Layout --> Bricks["DOM bricks<br/>src/brickDom.js"]
-  Page --> Storage["localStorage<br/>theme, high score"]
+  Page --> Storage["localStorage<br/>theme, settings, high score"]
 
   classDef user fill:#f8fafc,stroke:#475569,color:#0f172a
   classDef client fill:#dcfce7,stroke:#15803d,color:#14532d
@@ -121,6 +123,7 @@ Each deploy also signs a provenance attestation for every file it ships, and CI 
 
 ```text
 index.html, main.js     entry point, start screen and UI wiring
+resume.html             the résumé as a plain page
 src/                    game scene, bricks, layouts, HUD, settings, state
 styles/                 tokens, the two looks, components, fonts
 scripts/                résumé .docx to JSON parser

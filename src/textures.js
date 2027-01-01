@@ -194,17 +194,29 @@ export function refreshBallTexture(scene, state, settings) {
   state.ball.setDisplaySize(GAME_CONSTANTS.BALL_SIZE, GAME_CONSTANTS.BALL_SIZE);
 }
 
+/** The paddle's width now: the player's setting, or more with the Wide power-up. */
+export function currentPaddleWidth(state, { paddleWidth }) {
+  if (state?.power?.type !== 'wide') return paddleWidth;
+  const wide = Math.min(
+    paddleWidth * GAME_CONSTANTS.WIDE_PADDLE_SCALE,
+    window.innerWidth / 2
+  );
+  return Math.round(Math.max(paddleWidth, wide));
+}
+
 export function refreshPaddleTexture(scene, state, settings) {
   if (!scene || !state?.paddle) return;
 
-  replaceTexture(scene, TEXTURE_KEYS.PADDLE, paddleCanvasFor(settings));
+  const paddleWidth = currentPaddleWidth(state, settings);
+  replaceTexture(
+    scene,
+    TEXTURE_KEYS.PADDLE,
+    paddleCanvasFor({ ...settings, paddleWidth })
+  );
 
   const { x, y } = state.paddle;
   state.paddle.setTexture(TEXTURE_KEYS.PADDLE);
-  state.paddle.setDisplaySize(
-    settings.paddleWidth,
-    GAME_CONSTANTS.PADDLE_HEIGHT
-  );
+  state.paddle.setDisplaySize(paddleWidth, GAME_CONSTANTS.PADDLE_HEIGHT);
   state.paddle.setPosition(x, y);
-  state.paddle.body.setSize(settings.paddleWidth, GAME_CONSTANTS.PADDLE_HEIGHT);
+  state.paddle.body.setSize(paddleWidth, GAME_CONSTANTS.PADDLE_HEIGHT);
 }

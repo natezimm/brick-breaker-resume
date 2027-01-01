@@ -87,6 +87,97 @@ describe('game scene', () => {
     expect(load.audio).not.toHaveBeenCalled();
   });
 
+  test('a piercing ball breaks a brick without bouncing off it', () => {
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    const process = scene.processors[1];
+
+    expect(process('ball', {})).toBe(true);
+    expect(handleBrickCollision).not.toHaveBeenCalled();
+
+    state.power = { type: 'pierce', left: 1000 };
+    expect(process('ball', {})).toBe(false);
+    expect(handleBrickCollision).toHaveBeenCalledTimes(1);
+    expect(state.rally).toBe(1);
+
+    // A lost ball ends the rally and the power-up.
+    state.livesBalls = [];
+    scene.physics.world.emit('worldbounds', state.ball.body, false, true);
+    expect(state.rally).toBe(0);
+    expect(state.power).toBeNull();
+  });
+
+  test('the last bricks break by themselves, but not while paused', () => {
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    const last = { active: true, destroyed: false };
+    state.bricksGroup.items.push({ active: false, destroyed: true }, last);
+    state.bricksCreated = true;
+    state.totalBricks = 50;
+    state.ball.setVelocity(100, -100);
+
+    state.paused = true;
+    update.call(scene, 0, GAME_CONSTANTS.SWEEP_DELAY);
+    expect(handleBrickCollision).not.toHaveBeenCalled();
+
+    state.paused = false;
+    update.call(scene, 0, GAME_CONSTANTS.SWEEP_DELAY);
+    expect(handleBrickCollision).toHaveBeenCalledWith(
+      scene,
+      state.ball,
+      last,
+      state
+    );
+    // It is not the player's hit, so the rally doesn't grow.
+    expect(state.rally).toBe(0);
+  });
+
+  test('a lost ball calls off the sweep, and never relaunches after a win', () => {
+    jest.useFakeTimers();
+    const scene = createMockScene();
+    create.call(scene);
+    const state = getGameState(scene);
+    const loseBall = () =>
+      scene.physics.world.emit('worldbounds', state.ball.body, false, true);
+    state.idleTime = GAME_CONSTANTS.SWEEP_DELAY - 1;
+    state.sweeping = true;
+
+    loseBall();
+    expect(state).toMatchObject({ idleTime: 0, sweeping: false });
+
+    state.gameEnded = true;
+    jest.advanceTimersByTime(GAME_CONSTANTS.LIFE_LOST_RESTART_DELAY);
+    expect(state.ball.body.velocity).toEqual({ x: 0, y: 0 });
+
+    const { lives } = state;
+    loseBall();
+    expect(state.lives).toBe(lives);
+    expect(showGameOver).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  test('sounds are MP3s, and download only while sound is on', async () => {
+    _setAudioLoaded(false);
+    settings.soundEnabled = false;
+    const scene = createMockScene();
+    create.call(scene);
+
+    scene.input.events['pointermove']({ x: 100 });
+    expect(scene.load.audio).not.toHaveBeenCalled();
+
+    settings.soundEnabled = true;
+    scene.input.events['pointermove']({ x: 120 });
+    expect(scene.load.audio).toHaveBeenCalledTimes(5);
+    scene.load.audio.mock.calls.forEach(([, url]) =>
+      expect(url).toMatch(/\.mp3$/)
+    );
+
+    scene.input.events['pointermove']({ x: 140 });
+    expect(scene.load.audio).toHaveBeenCalledTimes(5);
+  });
+
   test('create configures scene, physics, and controls', async () => {
     jest.useFakeTimers();
     const scene = createMockScene();

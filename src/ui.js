@@ -18,6 +18,7 @@ const CONFETTI_COUNT = 60;
 const PROGRESS_LINE_CLASS = 'gm-progress';
 
 export const RESUME_DOWNLOAD_URL = 'assets/Nathan%20Zimmerman%20Resume.docx';
+export const RESUME_PAGE_URL = 'resume.html';
 export const PORTFOLIO_URL = 'https://nathanzimmerman.com';
 
 function formatScore(score) {
@@ -270,6 +271,7 @@ function bestLine(state) {
 function endActions(scene) {
   return [
     { label: 'Play again', onClick: () => restartGame(scene), primary: true },
+    { label: 'Read résumé', href: RESUME_PAGE_URL },
     { label: 'Download résumé', href: RESUME_DOWNLOAD_URL, download: true },
     { label: 'Portfolio', href: PORTFOLIO_URL },
   ];

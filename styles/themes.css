@@ -386,6 +386,21 @@
   animation: wordFall 1.35s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
 }
 
+/* Power-ups: a lit white capsule in Glass, an inked label on Paper. */
+:root[data-theme='dark'] .power-up {
+  font: 700 12px/1 var(--font-sans);
+  color: #0b1020;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 0 18px var(--accent);
+}
+
+:root[data-theme='light'] .power-up {
+  font: italic 500 15px/1 var(--font-serif);
+  color: var(--page-bg);
+  background: var(--ink);
+}
+
 @keyframes wordRise {
   to {
     opacity: 0;

@@ -2,9 +2,10 @@ import { THEMES, THEME_LOOKS } from './constants.js';
 import { getGameState } from './state.js';
 import { rebuildBricks } from './bricks.js';
 import { refreshBallTexture, refreshPaddleTexture } from './textures.js';
-import { ballSpeed } from './ballPhysics.js';
+import { rallySpeed } from './ballPhysics.js';
 
 const THEME_STORAGE_KEY = 'brickBreakerTheme';
+const SETTINGS_STORAGE_KEY = 'brickBreakerSettings';
 // The look used until a visitor picks one on the start screen or in settings.
 const DEFAULT_THEME = THEMES.DARK;
 
@@ -128,6 +129,61 @@ function writeStoredTheme(theme) {
   }
 }
 
+const isNumberIn = (min, max) => (value) =>
+  Number.isFinite(value) && value >= min && value <= max;
+const isColor = (value) =>
+  Number.isInteger(value) && isNumberIn(0, 0xffffff)(value);
+
+// What may be stored, and the values accepted back. The paddle slider goes up
+// to a third of the window, so its limit here only rules out nonsense, and
+// fitPaddleWidthToWindow trims the rest.
+const STORED_SETTINGS = {
+  soundEnabled: (value) => typeof value === 'boolean',
+  ballSpeed: isNumberIn(0.5, 2),
+  paddleWidth: isNumberIn(20, 4000),
+  ballColor: isColor,
+  paddleColor: isColor,
+};
+
+/** The player's saved choices, without anything unknown or out of range. */
+function readStoredSettings() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)) ?? {};
+    return Object.fromEntries(
+      Object.entries(STORED_SETTINGS)
+        .filter(([key, isValid]) => isValid(stored[key]))
+        .map(([key]) => [key, stored[key]])
+    );
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Saves only what the player changed. A colour that comes from the look, or a
+ * paddle trimmed to fit a phone, is not their choice and is never stored.
+ * A value of undefined forgets the choice.
+ */
+function rememberSettings(changes) {
+  try {
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ ...readStoredSettings(), ...changes })
+    );
+  } catch {
+    // Ignore storage failures so private browsing or quota errors do not break play.
+  }
+}
+
+/** Brings back the choices saved on an earlier visit. */
+export function restoreSettings() {
+  const stored = readStoredSettings();
+  Object.assign(settings, stored);
+  settings.ballColorCustom = stored.ballColor !== undefined;
+  settings.paddleColorCustom = stored.paddleColor !== undefined;
+  applyLookColors(settings.theme);
+}
+
 export function getThemeColors(theme = settings.theme) {
   const normalizedTheme = sanitizeTheme(theme);
   return normalizedTheme === THEMES.DARK
@@ -234,6 +290,11 @@ export function setupSettings(game) {
   const getScene = () => game.scene.scenes[0];
 
   applyLookColors(settings.theme);
+  soundToggle.checked = settings.soundEnabled;
+  if (paddleWidthValue) paddleWidthValue.textContent = settings.paddleWidth;
+  ballSpeedSlider.value = settings.ballSpeed;
+  if (ballSpeedValue)
+    ballSpeedValue.textContent = settings.ballSpeed.toFixed(1);
 
   // Theme is a choice between two named looks, not an on/off switch.
   themeOptions.forEach((option) => {
@@ -247,6 +308,7 @@ export function setupSettings(game) {
     resetColorsButton.addEventListener('click', () => {
       settings.ballColorCustom = false;
       settings.paddleColorCustom = false;
+      rememberSettings({ ballColor: undefined, paddleColor: undefined });
       applyLookColors(settings.theme);
       updateBallTexture(getScene());
       updatePaddleTexture(getScene());
@@ -255,6 +317,7 @@ export function setupSettings(game) {
 
   soundToggle.addEventListener('change', (e) => {
     settings.soundEnabled = e.target.checked;
+    rememberSettings({ soundEnabled: settings.soundEnabled });
     const scene = getScene();
     if (scene && scene.sound) {
       scene.sound.mute = !settings.soundEnabled;
@@ -272,6 +335,7 @@ export function setupSettings(game) {
     }
     settings.ballColor = parseInt(color.replace('#', '0x'));
     settings.ballColorCustom = true;
+    rememberSettings({ ballColor: settings.ballColor });
     syncAppearance();
     updateBallTexture(getScene());
   });
@@ -283,6 +347,7 @@ export function setupSettings(game) {
     }
     settings.paddleColor = parseInt(color.replace('#', '0x'));
     settings.paddleColorCustom = true;
+    rememberSettings({ paddleColor: settings.paddleColor });
     syncAppearance();
     updatePaddleTexture(getScene());
   });
@@ -295,6 +360,7 @@ export function setupSettings(game) {
       return;
     }
     settings.paddleWidth = newWidth;
+    rememberSettings({ paddleWidth: newWidth });
     paddleWidthValue.textContent = newWidth;
     paintRange(paddleWidthSlider);
     syncAppearance();
@@ -309,6 +375,7 @@ export function setupSettings(game) {
       return;
     }
     settings.ballSpeed = newSpeed;
+    rememberSettings({ ballSpeed: newSpeed });
     ballSpeedValue.textContent = newSpeed.toFixed(1);
     paintRange(ballSpeedSlider);
     updateBallSpeed(getScene());
@@ -328,6 +395,7 @@ function fitPaddleWidthToWindow(slider, valueLabel, getScene) {
   const minWidth = parseInt(slider.min, 10) || 20;
   const maxWidth = Math.max(minWidth, Math.floor(window.innerWidth / 3));
   slider.max = maxWidth;
+  slider.value = settings.paddleWidth;
 
   if (settings.paddleWidth > maxWidth) {
     // Kept on the slider's steps, so the thumb lands where the value says.
@@ -365,7 +433,7 @@ function updateBallSpeed(scene, state = getGameState(scene)) {
     const dirX = currentVelocity.x / speed;
     const dirY = currentVelocity.y / speed;
 
-    const newSpeed = ballSpeed(settings.ballSpeed);
+    const newSpeed = rallySpeed(settings.ballSpeed, state);
     state.ball.setVelocity(dirX * newSpeed, dirY * newSpeed);
   }
 }

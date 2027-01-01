@@ -12,14 +12,14 @@ The threat model for Brick Breaker Resume. It is short because the game is stati
 | Who                   | Can reach                                                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Any visitor           | The built files, all public, including the résumé `.docx`, its JSON and the source maps                                                                       |
-| The visitor's browser | Its own theme and high score in localStorage                                                                                                                  |
+| The visitor's browser | Its own theme, settings and high score in localStorage                                                                                                        |
 | A pull request        | CI, with no deploy secrets. The build's token is read-only; `security.yml` can also write code scanning results and pull request comments, except from a fork |
 | A push to `main`      | The `production` environment, its deploy secrets and the server                                                                                               |
 | An npm package        | The build, and the browser if it is bundled                                                                                                                   |
 
 ## Defenses
 
-- **Script injection:** résumé text is rendered with `textContent`, stored values are checked before use, the résumé path is on an allowlist, and the Content Security Policy in `index.html` limits every request to the site itself.
+- **Script injection:** the game renders résumé text with `textContent`, the résumé page escapes it at build time and keeps only web and email links, stored values are checked before use, the résumé path is on an allowlist, and the Content Security Policy in `index.html` limits every request to the site itself.
 - **Framing and MIME sniffing:** nginx sends the headers a meta tag can't. See [Response headers](../README.md#response-headers).
 - **Deploys:** only `main` deploys, after the tests pass. The server's SSH host key is pinned, secrets are passed as environment variables, and each file gets a signed provenance attestation.
 - **Dependencies:** Actions are pinned to commit SHAs, and `security.yml` runs CodeQL, dependency review and an audit of the packages in `dependencies`, which today is Phaser.

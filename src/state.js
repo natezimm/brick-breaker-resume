@@ -87,6 +87,17 @@ class GameState {
     this.brokenAhead = new Set();
     this.rebuildingBricks = null;
     this.lastHitColor = null;
+    // Pace: bricks broken since the last lost ball, and the wait for the last
+    // few bricks of a level. See pace.js.
+    this.rally = 0;
+    this.idleTime = 0;
+    this.sweeping = false;
+    // The power-up falling, the one switched on, and the count toward the
+    // next. See powerUps.js.
+    this.drop = null;
+    this.power = null;
+    this.powerCharge = 0;
+    this.powerUpsDropped = 0;
   }
 
   incrementScore(points) {

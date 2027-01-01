@@ -5,6 +5,7 @@ jest.mock('../src/ui.js', () => ({
 
 jest.mock('../src/settings.js', () => ({
   setupSettings: jest.fn(),
+  restoreSettings: jest.fn(),
   initializeTheme: jest.fn(),
   applyTheme: jest.fn(),
 }));

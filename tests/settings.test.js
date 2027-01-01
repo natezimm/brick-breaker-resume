@@ -6,6 +6,7 @@ import {
   updateBallSpeed,
   initializeTheme,
   applyTheme,
+  restoreSettings,
 } from '../src/settings.js';
 import { gameState } from '../src/state.js';
 import { createMockScene, MockPhysicsImage, MockImage } from './mockScene.js';
@@ -68,6 +69,7 @@ describe('settings modal interactions', () => {
     });
 
     localStorage.removeItem('brickBreakerTheme');
+    localStorage.removeItem('brickBreakerSettings');
     document.documentElement.removeAttribute('data-theme');
     settings.theme = 'light';
 
@@ -86,6 +88,99 @@ describe('settings modal interactions', () => {
       y: 0,
     };
     gameState.livesBalls = [new MockImage(0, 0)];
+  });
+
+  const defaults = { ...settings };
+  const forgetInMemory = () =>
+    Object.assign(settings, defaults, { theme: 'light' });
+
+  test('settings are remembered on the next visit', () => {
+    setupSettings(game);
+    const change = (id, value, event = 'input') => {
+      const control = document.getElementById(id);
+      if (typeof value === 'boolean') control.checked = value;
+      else control.value = value;
+      control.dispatchEvent(new Event(event));
+    };
+    change('soundToggle', false, 'change');
+    document.getElementById('ballSpeedSlider').step = '0.1';
+    change('ballSpeedSlider', '1.5');
+    change('paddleWidthSlider', '80');
+    change('ballColorPicker', '#112233');
+
+    forgetInMemory();
+    restoreSettings();
+    expect(settings).toMatchObject({
+      soundEnabled: false,
+      ballSpeed: 1.5,
+      paddleWidth: 80,
+      ballColor: 0x112233,
+      ballColorCustom: true,
+      paddleColorCustom: false,
+    });
+
+    setupSettings(game);
+    expect(document.getElementById('soundToggle').checked).toBe(false);
+    expect(document.getElementById('ballSpeedValue').textContent).toBe('1.5');
+    expect(document.getElementById('paddleWidthValue').textContent).toBe('80');
+
+    // Resetting the colours forgets them too.
+    document.getElementById('resetColors').click();
+    forgetInMemory();
+    restoreSettings();
+    expect(settings.ballColorCustom).toBe(false);
+    forgetInMemory();
+  });
+
+  test('a paddle wider than 200px, which a wide window allows, is remembered', () => {
+    window.innerWidth = 1280;
+    const slider = document.getElementById('paddleWidthSlider');
+    slider.max = '200';
+    setupSettings(game);
+    slider.value = '250';
+    slider.dispatchEvent(new Event('input'));
+
+    // A new visit starts with the slider's range from index.html.
+    forgetInMemory();
+    slider.max = '200';
+    restoreSettings();
+    setupSettings(game);
+    expect(settings.paddleWidth).toBe(250);
+    expect(slider.value).toBe('250');
+    forgetInMemory();
+  });
+
+  test('a paddle trimmed to fit a narrow window is not what gets remembered', () => {
+    localStorage.setItem('brickBreakerSettings', '{"paddleWidth":180}');
+    forgetInMemory();
+    restoreSettings();
+    window.innerWidth = 390;
+    setupSettings(game);
+    expect(settings.paddleWidth).toBeLessThanOrEqual(130);
+
+    document.getElementById('soundToggle').click();
+    expect(
+      JSON.parse(localStorage.getItem('brickBreakerSettings')).paddleWidth
+    ).toBe(180);
+    forgetInMemory();
+  });
+
+  test.each([
+    'not json',
+    'null',
+    '[]',
+    '{"ballSpeed":99,"paddleWidth":"wide","soundEnabled":"no","ballColor":-1,"theme":"x"}',
+  ])('bad stored settings (%s) leave the defaults', (stored) => {
+    localStorage.setItem('brickBreakerSettings', stored);
+    forgetInMemory();
+    restoreSettings();
+    expect(settings).toMatchObject({
+      soundEnabled: true,
+      ballSpeed: 1,
+      paddleWidth: 100,
+      ballColorCustom: false,
+      theme: 'light',
+    });
   });
 
   test('controls update visual settings and speeds', () => {
